@@ -6,7 +6,7 @@
  *             │          Upbit, Bithumb, Binance Alpha)
  *             ├─ context (global, trending, categories, Fear & Greed, DefiLlama, DEX attention)
  *             └─ references (LAB/BTW/AGT pre-pump windows, refreshed weekly)
- *  → merge + screen (small/mid-cap filter: 1M–300M market cap, ≥ 500k$/day volume)
+ *  → merge + screen (small/mid-cap filter: 1M–500M market cap, ≥ 500k$/day volume)
  *  → catalysts (listing-registry diff + change detection + manual notebook)
  *  → light research on every eligible asset (legacy CRI + LAB/BTW/AGT similarity)
  *  → shortlist → deep research (candles, DEX, security, HOLDER LISTS, entities, dev, attention)

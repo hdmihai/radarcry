@@ -274,14 +274,14 @@ test('only projects that pass the validity gate reach the CRI lists; the rest ar
   const u = last.health.universe;
   assert.equal(v.summary.checked, u.eligible, 'every eligible project is judged');
   assert.equal(v.summary.valid + v.summary.pending + v.summary.rejected, v.summary.checked);
-  assert.equal(v.policy.maxMarketCapUsd, 300e6);
+  assert.equal(v.policy.maxMarketCapUsd, 500e6);
   assert.ok(v.summary.valid > 0 && v.summary.rejected > 0, `${v.summary.valid} valid, ${v.summary.rejected} rejected`);
 
   // The CRI lists: Small-Cap Radar, CRI radar (candidates), alerts — VALID only.
   assert.ok(last.discovery.rows.length > 0);
   for (const r of last.discovery.rows) {
     assert.equal(r.validity?.status, 'VALID', `${r.symbol} on the Small-Cap Radar`);
-    assert.ok(!(r.market?.marketCap > 300e6), `${r.symbol}: under the $300M cap`);
+    assert.ok(!(r.market?.marketCap > 500e6), `${r.symbol}: under the $500M cap`);
   }
   for (const c of last.candidates) assert.equal(c.validity?.status, 'VALID', `${c.symbol} on the CRI radar`);
   const held = new Set([...v.rejected, ...v.pending].map((x) => x.key));

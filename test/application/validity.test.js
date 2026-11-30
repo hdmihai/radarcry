@@ -174,10 +174,10 @@ test('the universe table: verified rows first, a V/P/R column with the reason, e
   assert.deepEqual(order, [...order].sort((a, b) => 'VPR'.indexOf(a) - 'VPR'.indexOf(b)), 'V, then P, then R');
 });
 
-test('the shipped configuration caps the universe at $300M; the gate thresholds are validated at load', async () => {
+test('the shipped configuration caps the universe at $500M; the gate thresholds are validated at load', async () => {
   const { config } = await loadConfig({ root: ROOT, env: {} });
-  assert.equal(config.universe.maxMarketCapUsd, 300e6, 'small and mid caps: under $300M');
-  assert.equal(validityPolicy(config).maxMarketCapUsd, 300e6, 'the gate uses the same cap');
+  assert.equal(config.universe.maxMarketCapUsd, 500e6, 'small and mid caps: under $500M');
+  assert.equal(validityPolicy(config).maxMarketCapUsd, 500e6, 'the gate uses the same cap');
   assert.equal(config.validity.acceptGateAlphaOnly, false);
   const dir = await mkdtemp(join(tmpdir(), 'cri-cfg-'));
   try {

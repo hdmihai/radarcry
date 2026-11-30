@@ -41,7 +41,7 @@ export const SEVEN_DAY_DEFAULTS = Object.freeze({
   limit: 30,
   minVolume24h: 500_000,
   minMarketCap: 1_000_000,
-  maxMarketCap: 300_000_000,
+  maxMarketCap: 500_000_000,
   minTurnover: 0.05,
   minUpVolRatio: 0.55,
   topByChange: 100,

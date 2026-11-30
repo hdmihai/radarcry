@@ -33,7 +33,8 @@ test('filters: REJECTED, volume, market cap, turnover, upVolRatio and change7d â
     row('pending'),
     row('lowvol', { volume24h: 499_999, turnover: 0.2 }),
     row('smallcap', { marketCap: 999_999, volume24h: 600_000 }),
-    row('bigcap', { marketCap: 300_000_001, volume24h: 50_000_000 }),
+    row('bigcap', { marketCap: 500_000_001, volume24h: 50_000_000 }),
+    row('newband', { marketCap: 400_000_000, volume24h: 50_000_000 }),
     row('lowturn', { turnover: 0.049 }),
     row('lowup', { upVolRatio: 0.549 }),
     row('flat', { change7d: 0 }),
@@ -42,7 +43,7 @@ test('filters: REJECTED, volume, market cap, turnover, upVolRatio and change7d â
     row('noturn', { turnover: null }),
   ];
   const out = sevenDayMovers(rows, { validityOf: validityFrom({ ok: 'VALID', rejected: 'REJECTED', pending: 'PENDING' }) });
-  assert.deepEqual(out.map((x) => x.key).sort(), ['ok', 'pending']);
+  assert.deepEqual(out.map((x) => x.key).sort(), ['newband', 'ok', 'pending']);
   // Boundaries are inclusive.
   const edge = sevenDayMovers([row('edge', { volume24h: 500_000, marketCap: 1_000_000, turnover: 0.05, upVolRatio: 0.55 })]);
   assert.equal(edge.length, 1);

@@ -3,7 +3,7 @@
   "universe": {
     "topN": 1000,
     "minMarketCapUsd": 1000000,
-    "maxMarketCapUsd": 300000000,
+    "maxMarketCapUsd": 500000000,
     "minVolume24hUsd": 500000
   },
   "validity": {

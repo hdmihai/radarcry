@@ -38,7 +38,7 @@ export const VALIDITY_LABEL_RO = Object.freeze({ VALID: 'verificat', PENDING: 'Ã
 /** The thresholds. Every value is published with the snapshot, next to the results it produced. */
 export const DEFAULT_VALIDITY_POLICY = Object.freeze({
   minMarketCapUsd: 1_000_000,
-  maxMarketCapUsd: 300_000_000,
+  maxMarketCapUsd: 500_000_000,
   /** A buy or sell tax above this is a trap; between `warnTaxPct` and this it is a warning. */
   maxTaxPct: 10,
   warnTaxPct: 5,

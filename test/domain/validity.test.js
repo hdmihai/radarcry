@@ -58,11 +58,11 @@ test('a clean small cap passes every required check and is VALID, with no warnin
   assert.match(check(r, 'scope').detail, /50 mil \$ \(CoinGecko\)/);
 });
 
-test('scope: above the 300M cap, below the floor, an unconfirmed cap and an excluded asset are rejected', () => {
-  const above = assessValidity(ev({ marketCap: 450e6, marketCapBySource: { coingecko: 450e6 } }));
+test('scope: above the 500M cap, below the floor, an unconfirmed cap and an excluded asset are rejected', () => {
+  const above = assessValidity(ev({ marketCap: 550e6, marketCapBySource: { coingecko: 550e6 } }));
   assert.equal(above.status, VALIDITY.REJECTED);
   assert.deepEqual(codes(above), ['MCAP_ABOVE_CAP']);
-  assert.equal(DEFAULT_VALIDITY_POLICY.maxMarketCapUsd, 300e6);
+  assert.equal(DEFAULT_VALIDITY_POLICY.maxMarketCapUsd, 500e6);
 
   assert.deepEqual(codes(assessValidity(ev({ marketCap: 400_000 }))), ['MCAP_BELOW_FLOOR']);
 
@@ -87,7 +87,7 @@ test('scope: an unknown capitalisation is pending, a disputed one is a warning',
   assert.equal(unknown.status, VALIDITY.PENDING, 'unknown is not bearish');
   assert.deepEqual(codes(unknown), ['MCAP_UNKNOWN']);
 
-  const disputed = assessValidity(ev({ marketCapBySource: { coingecko: 50e6, coinmarketcap: 340e6 } }));
+  const disputed = assessValidity(ev({ marketCapBySource: { coingecko: 50e6, coinmarketcap: 550e6 } }));
   assert.equal(disputed.status, VALIDITY.VALID);
   assert.equal(check(disputed, 'scope').status, CHECK.WARN);
   assert.ok(disputed.warnings.some((w) => /CoinMarketCap raportează peste plafon/.test(w.text)));
