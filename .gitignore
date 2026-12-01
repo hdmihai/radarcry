@@ -35,3 +35,4 @@ __pycache__/
 data/research/*
 !data/research/.gitkeep
 services/analyst-python/research/**/__pycache__/
+data/runners.json
