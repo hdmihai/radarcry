@@ -42,6 +42,13 @@ export function createFsSnapshotPublisher({ outDir, schemaPath, universeSchemaPa
       const path = join(outDir, 'latest.json');
       const body = JSON.stringify(snapshot);
       await writeAtomic(path, body);
+      // Publish data/runners.json for the dashboard seven-day-movers view.
+      const runnersBody = JSON.stringify({
+        generatedAt: snapshot.meta?.generatedAt ?? null,
+        mode: snapshot.meta?.mode ?? null,
+        candidates: snapshot.discovery?.sevenDayMovers ?? [],
+      }, null, 2);
+      await writeAtomic(join(outDir, "runners.json"), runnersBody);
       const summary = {
         schemaVersion: snapshot.schemaVersion,
         generatedAt: snapshot.meta.generatedAt,
