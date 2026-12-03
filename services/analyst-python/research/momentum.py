@@ -1,7 +1,8 @@
 """RadarCry — Momentum research (Faza 6, snapshot-based).
 
 HONEST NOTE: briefing-ul original presupunea time series inexistente în latest.json.
-Câmpurile care ar necesita istoric sunt None + listate în `gaps`.
+Câmpurile care ar necesita istoric sunt None + listate în `gaps` când
+`row.features` lipsește (Faza 8a le populează când există daily features).
 
 Benchmark outperformance7d: BTC dacă e prezent în rows, altfel cross-sectional
 median al `change.d7` (mai robust științific, fallback garantat funcțional).
@@ -67,7 +68,7 @@ def _composite_momentum(market: dict) -> Optional[float]:
 
 
 _IMPOSSIBLE_WITHOUT_HISTORY = (
-    "gainFrom20dLow", "risingLows", "volumeTrendUp", "openInterestChange14d",
+    "openInterestChange14d",
 )
 
 
@@ -109,6 +110,19 @@ def compute_momentum(
         sq = squeeze_by_symbol.get(sym) or {}
         oi_change = _to_float(sq.get("oiChangePct"))
 
+        feats = r.get("features") or {}
+        close = _to_float(feats.get("close"))
+        low20 = _to_float(feats.get("low20"))
+        higher_lows = _to_float(feats.get("higherLows"))
+        vol_accel = _to_float(feats.get("volAccel"))
+        gain_from_low = (
+            (close - low20) / low20 * 100.0
+            if (close is not None and low20 is not None and low20 > 0)
+            else None
+        )
+        rising_lows = higher_lows
+        volume_trend_up = vol_accel
+
         gaps = []
         if outperf is None:
             gaps.append("outperformance7d")
@@ -116,6 +130,12 @@ def compute_momentum(
             gaps.append("momentumComposite")
         if oi_change is None:
             gaps.append("oiChangePct")
+        if gain_from_low is None:
+            gaps.append("gainFrom20dLow")
+        if rising_lows is None:
+            gaps.append("risingLows")
+        if volume_trend_up is None:
+            gaps.append("volumeTrendUp")
         gaps.extend(_IMPOSSIBLE_WITHOUT_HISTORY)
 
         out[sym] = {
@@ -124,6 +144,9 @@ def compute_momentum(
             "turnover": turnover,
             "earliness": earliness,
             "oiChangePct": oi_change,
+            "gainFrom20dLow": gain_from_low,
+            "risingLows": rising_lows,
+            "volumeTrendUp": volume_trend_up,
             "benchmark": benchmark_kind,
             "benchmarkValue": benchmark_value,
             "gaps": gaps,

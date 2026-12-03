@@ -266,6 +266,7 @@ export function discoveryView(row, ctx = {}) {
     features: !list && a.features?.daily ? {
       source: a.features.d1Source,
       bars: a.features.daily.bars,
+      close: a.features.daily.close,
       rsi14: pctRound(a.features.daily.rsi14, 1),
       atrPct14: pctRound(a.features.daily.atrPct14, 2),
       compression: pctRound(a.features.daily.compression, 3),
@@ -273,6 +274,7 @@ export function discoveryView(row, ctx = {}) {
       upVolRatio: pctRound(a.features.daily.upVolRatio, 3),
       rangePos30: pctRound(a.features.daily.rangePos30, 3),
       higherLows: a.features.daily.higherLows,
+      low20: a.features.daily.low20,
       breakout30: a.features.daily.breakout30,
       dd30: pctRound(a.features.daily.dd30, 1),
     } : null,

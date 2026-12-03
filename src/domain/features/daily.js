@@ -25,6 +25,7 @@ export function dailyFeatures(candles) {
   const win30 = closes.slice(-30);
   const high30 = Math.max(...candles.slice(-30).map((k) => k.h));
   const low30 = Math.min(...candles.slice(-30).map((k) => k.l));
+  const low20 = Math.min(...candles.slice(-20).map((k) => k.l));
   const rangePos30 = high30 > low30 ? (close - low30) / (high30 - low30) : null;
 
   // Trend: regression on ln(close) — slope converted to % per day, r² = cleanliness of the trend.
@@ -77,6 +78,7 @@ export function dailyFeatures(candles) {
     r2_30: reg.r2,
     high30,
     low30,
+    low20,
     rangePos30,
     dd30: pctChange(high30, close),
     compression: compressionRatio(closes, 7, 30),
