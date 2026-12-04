@@ -81,28 +81,6 @@ function allFactors(c) {
   </details>`;
 }
 
-function candidatesTable(d) {
-  const rulesById = Object.fromEntries((d.rules ?? []).map((r) => [r.id, r]));
-  if (!d.candidates.length) return html`<p class="muted">Niciun proiect nu depășește acum pragul (probabilitate ≥ 1,5× rata de bază sau ≥ 2 reguli).</p>`;
-  return html`<table class="movers runners">
-    <thead><tr><th>#</th><th>Token</th><th>Probabilitate</th><th>Factori principali</th><th>Reguli</th><th>Seamănă cu</th><th>Riscuri</th></tr></thead>
-    <tbody>${d.candidates.map((c) => {
-      const st = STAGE[c.stage] ?? { tone: 'muted', label: c.stage ?? DASH };
-      return html`<tr>
-        <td data-label="#">${c.rank}</td>
-        <td data-label="Token"><b>${c.symbol ?? DASH}</b> <span class="muted">${c.name ?? ''}</span>
-          <br><span class="pill" data-tone="${st.tone}" data-tip="${tip(c.stageWhy ?? '')}">${st.label}</span>
-          <small class="muted">${c.chain ?? ''} · mcap ${usd(c.marketCap, { dec: 0 })} · vol ${usd(c.volume24h, { dec: 0 })}</small></td>
-        <td data-label="Probabilitate"><b>${prob(c.probability)}</b> <span class="pill" data-tone="${TIER_TONE[c.tier] ?? 'muted'}" data-tip="${tip(html`Nivel ${c.tier}: ×${fix(c.lift)} față de rata de bază ${prob(d.metrics?.baseRate)}`)}">${c.tier} ×${fix(c.lift, 1)}</span>
-          ${c.partialDay ? html`<br><small class="muted">zi în curs (${c.asOf})</small>` : html`<br><small class="muted">${c.asOf}</small>`}</td>
-        <td data-label="Factori principali"><div class="chips">${(c.drivers ?? []).slice(0, 5).map(factorChip)}</div>${allFactors(c)}</td>
-        <td data-label="Reguli">${rulesCell(c, rulesById)}</td>
-        <td data-label="Seamănă cu">${similarCell(c)}</td>
-        <td data-label="Riscuri"><div class="chips">${(c.risks ?? []).filter((r) => r.severity !== 'info').map((r) => html`<span class="pill" data-tone="${SEV_TONE[r.severity] ?? 'muted'}">${r.label}</span>`)}</div></td>
-      </tr>`;
-    })}</tbody></table>`;
-}
-
 function qualityLine(d) {
   const m = d.metrics ?? {};
   const body = html`Validare ${m.validation ?? DASH}; ${m.folds?.length ?? 0} perioade out-of-time.<br>
@@ -176,8 +154,8 @@ function candidatesCompactTable(d) {
       const nRules = (c.rulesMatched ?? []).length;
       const summary = [
         `probabilitate ${prob(c.probability)}`,
-        nFactors ? `${nFactors} factori` : null,
-        nRules ? `${nRules} reguli` : null,
+        nFactors ? `${nFactors} ${nFactors === 1 ? 'factor' : 'factori'}` : null,
+        nRules ? `${nRules} ${nRules === 1 ? 'regulă' : 'reguli'}` : null,
         nn ? `seamănă cu ${nn.symbol}` : null,
       ].filter(Boolean).join(', ');
       return html`
