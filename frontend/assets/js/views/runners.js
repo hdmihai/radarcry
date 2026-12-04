@@ -8,7 +8,7 @@
  * output-ul motorului.
  */
 import { html, tip } from '../core/dom.js';
-import { dateTime, signClass, usd, DASH } from '../core/format.js';
+import { dateTime, signClass, usd, DASH, pct, frac } from '../core/format.js';
 
 export const runnersState = { status: 'idle', data: null, error: null };
 
@@ -116,7 +116,7 @@ function qualityLine(d) {
 function factorsTable(d) {
   const rows = (d.factors ?? []).filter((f) => f.significant).slice(0, 16);
   if (!rows.length) return '';
-  return html`<details class="runner-block" open><summary><h3>Ce au avut în comun runnerii (ziua dinaintea creșterii)</h3></summary>
+  return html`<details class="runner-block"><summary><h3>Ce au avut în comun runnerii (ziua dinaintea creșterii)</h3></summary>
     <p class="muted">Fiecare factor comparat între ziua dinaintea celor ${d.universe?.runnerEvents ?? DASH} aprinderi istorice și restul zilelor.
        AUC &gt; 0,5 = mai mare la runneri, &lt; 0,5 = mai mic; doar factorii semnificativi după corecția Benjamini–Hochberg.</p>
     <table class="movers"><thead><tr><th>Factor</th><th>Runneri (mediană)</th><th>Restul</th><th>AUC</th><th>Prag</th><th>Lift</th></tr></thead>
@@ -150,6 +150,39 @@ function eventsBlock(d) {
       <td><div class="chips">${(e.factors ?? []).map((f) => html`<span class="chip" data-tip="${tip(html`percentila ${f.percentile}`)}"><i></i>${f.label}: <b>${f.text}</b></span>`)}</div></td></tr>`)}</tbody></table></details>`;
 }
 
+const HEALTH_TONE = { HEALTHY: 'good', FRAGILE: 'warning', DISTRIBUTION: 'serious', UNKNOWN: 'muted' };
+const HEALTH_LABEL = { HEALTHY: 'sănătos', FRAGILE: 'fragil', DISTRIBUTION: 'distribuție', UNKNOWN: 'necunoscut' };
+
+/** Badge health colorat, identic semantic cu cel din top-7-zile (dublură locală, fără import circular). */
+function healthBadge(verdict, boost) {
+  const tone = HEALTH_TONE[verdict] ?? 'muted';
+  const label = HEALTH_LABEL[verdict] ?? verdict ?? 'necunoscut';
+  const tipBody = html`<b>${verdict ?? 'UNKNOWN'}</b><br>boost aplicat: ×${boost ?? DASH}`;
+  return html`<span class="pill" data-tone="${tone}" data-tip="${tip(tipBody)}">${label}</span>`;
+}
+
+/** Tabelul compact de sus — aceleași coloane ca „Top 7 zile", rămâne tabel și pe mobil. */
+function candidatesCompactTable(d) {
+  return html`<table class="movers">
+    <thead><tr>
+      <th>#</th><th>Token</th><th>Change 7d</th><th>Volum 24h</th>
+      <th>Market cap</th><th>Turnover</th><th>Sănătate</th>
+    </tr></thead>
+    <tbody>${d.candidates.map((c) => html`<tr>
+      <td>${c.rank}</td>
+      <td>
+        <b>${c.symbol ?? DASH}</b> <span class="muted">${c.name ?? ''}</span>
+        ${c.chain ? html`<br><small class="muted">${c.chain}</small>` : ''}
+      </td>
+      <td class="${signClass(c.change7d)}">${pct(c.change7d, { dec: 2, sign: true })}</td>
+      <td>${usd(c.volume24h, { dec: 0 })}</td>
+      <td>${usd(c.marketCap, { dec: 0 })}</td>
+      <td>${frac(c.turnover, 3)}</td>
+      <td>${healthBadge(c.healthVerdict, c.healthBoost)}</td>
+    </tr>`)}</tbody>
+  </table>`;
+}
+
 export function runnersMarkup() {
   if (runnersState.status === 'idle' || runnersState.status === 'loading') {
     return html`<div class="frame"><h2>Potențiali runneri — următoarele 7 zile</h2><p class="muted">Se încarcă lista de potențiali runneri…</p></div>`;
@@ -164,7 +197,11 @@ export function runnersMarkup() {
       (EVAA, IRYS, BR și toți ceilalți detectați automat), cu probabilitatea calibrată, regulile potrivite, similaritatea și riscurile.
       Nu e recomandare de investiții.</p>
     ${qualityLine(d)}
-    ${candidatesTable(d)}
+    ${d.candidates.length ? html`${candidatesCompactTable(d)}
+    <details class="runner-block">
+      <summary><h3>Detalii per runner (${d.candidates.length}) — probabilitate, factori, reguli, similaritate</h3></summary>
+      ${candidatesTable(d)}
+    </details>` : candidatesTable(d)}
     ${factorsTable(d)}${rulesTable(d)}${referencesBlock(d)}${eventsBlock(d)}
     ${(d.notes ?? []).length ? html`<p class="muted">${d.notes.join(' ')}</p>` : ''}
   </div>`;
