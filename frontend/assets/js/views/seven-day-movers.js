@@ -58,22 +58,41 @@ export function realizedMarkup(snap) {
         <th>Turnover</th><th>Up vol</th><th>Sănătate</th><th>Validitate</th><th>Scor</th>
       </tr></thead>
       <tbody>
-        ${movers.map((m) => html`<tr>
-          <td>${m.rank}</td>
-          <td>
-            <b>${m.symbol ?? DASH}</b>
-            <span class="muted">${m.name ?? ''}</span>
-            ${m.chain ? html`<br><small class="muted">${m.chain}</small>` : ''}
-          </td>
-          <td class="${signClass(m.change7d)}">${pct(m.change7d, { dec: 2, sign: true })}</td>
-          <td>${usd(m.volume24h, { dec: 0 })}</td>
-          <td>${usd(m.marketCap, { dec: 0 })}</td>
-          <td>${frac(m.turnover, 3)}</td>
-          <td>${frac(m.upVolRatio, 2)}</td>
-          <td>${healthBadge(m.healthVerdict, m.healthBoost)}</td>
-          <td>${validityBadge({ status: m.validity }, { compact: true })}</td>
-          <td>${num(m.score, 2)}</td>
-        </tr>`)}
+        ${movers.map((m) => {
+          const scoreParts = `change7d ${pct(m.change7d, { dec: 2, sign: true })} × ln(volum ${usd(m.volume24h, { dec: 0 })}) × boost ${m.healthBoost ?? 1}`;
+          return html`
+            <tr class="mover-row">
+              <td>${m.rank}</td>
+              <td>
+                <b>${m.symbol ?? DASH}</b>
+                <span class="muted">${m.name ?? ''}</span>
+                ${m.chain ? html`<br><small class="muted">${m.chain}</small>` : ''}
+              </td>
+              <td class="${signClass(m.change7d)}">${pct(m.change7d, { dec: 2, sign: true })}</td>
+              <td>${usd(m.volume24h, { dec: 0 })}</td>
+              <td>${usd(m.marketCap, { dec: 0 })}</td>
+              <td>${frac(m.turnover, 3)}</td>
+              <td>${frac(m.upVolRatio, 2)}</td>
+              <td>${healthBadge(m.healthVerdict, m.healthBoost)}</td>
+              <td>${validityBadge({ status: m.validity }, { compact: true })}</td>
+              <td>${num(m.score, 2)}</td>
+            </tr>
+            <tr class="mover-detail-row">
+              <td colspan="10">
+                <details>
+                  <summary>De ce e în Top 7: ${m.symbol ?? DASH} — scor ${num(m.score, 2)}, validitate ${m.validity ?? DASH}, sănătate ${m.healthVerdict ?? 'UNKNOWN'}</summary>
+                  <div class="mover-detail-body">
+                    <p><b>Formula scorului:</b> ${num(m.score, 2)} = ${scoreParts}</p>
+                    <p><b>Validitate:</b> ${m.validity ?? DASH}</p>
+                    <p><b>Sănătate:</b> ${m.healthVerdict ?? 'UNKNOWN'} (boost ×${m.healthBoost ?? 1})</p>
+                    <p><b>Up volume ratio:</b> ${frac(m.upVolRatio, 2)} — ponderea volumului pe zile verzi în ultimele 14 zile (proxy acumulare)</p>
+                    <p><b>Turnover:</b> ${frac(m.turnover, 3)} — volumul relativ la capitalizarea de piață</p>
+                    <p class="muted">Filtre aplicate de backend: lichiditate, turnover, validitate; sortare descrescătoare după scor.</p>
+                  </div>
+                </details>
+              </td>
+            </tr>`;
+        })}
       </tbody>
     </table>
   </div>`;

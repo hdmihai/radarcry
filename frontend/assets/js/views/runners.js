@@ -163,23 +163,55 @@ function healthBadge(verdict, boost) {
 
 /** Tabelul compact de sus — aceleași coloane ca „Top 7 zile", rămâne tabel și pe mobil. */
 function candidatesCompactTable(d) {
+  const rulesById = Object.fromEntries((d.rules ?? []).map((r) => [r.id, r]));
   return html`<table class="movers">
     <thead><tr>
       <th>#</th><th>Token</th><th>Change 7d</th><th>Volum 24h</th>
       <th>Market cap</th><th>Turnover</th><th>Sănătate</th>
     </tr></thead>
-    <tbody>${d.candidates.map((c) => html`<tr>
-      <td>${c.rank}</td>
-      <td>
-        <b>${c.symbol ?? DASH}</b> <span class="muted">${c.name ?? ''}</span>
-        ${c.chain ? html`<br><small class="muted">${c.chain}</small>` : ''}
-      </td>
-      <td class="${signClass(c.change7d)}">${pct(c.change7d, { dec: 2, sign: true })}</td>
-      <td>${usd(c.volume24h, { dec: 0 })}</td>
-      <td>${usd(c.marketCap, { dec: 0 })}</td>
-      <td>${frac(c.turnover, 3)}</td>
-      <td>${healthBadge(c.healthVerdict, c.healthBoost)}</td>
-    </tr>`)}</tbody>
+    <tbody>${d.candidates.map((c) => {
+      const st = STAGE[c.stage] ?? { tone: 'muted', label: c.stage ?? DASH };
+      const nn = (c.similarTo ?? [])[0];
+      const nFactors = (c.factors ?? []).length;
+      const nRules = (c.rulesMatched ?? []).length;
+      const summary = [
+        `probabilitate ${prob(c.probability)}`,
+        nFactors ? `${nFactors} factori` : null,
+        nRules ? `${nRules} reguli` : null,
+        nn ? `seamănă cu ${nn.symbol}` : null,
+      ].filter(Boolean).join(', ');
+      return html`
+        <tr class="mover-row">
+          <td>${c.rank}</td>
+          <td>
+            <b>${c.symbol ?? DASH}</b> <span class="muted">${c.name ?? ''}</span>
+            ${c.chain ? html`<br><small class="muted">${c.chain}</small>` : ''}
+          </td>
+          <td class="${signClass(c.change7d)}">${pct(c.change7d, { dec: 2, sign: true })}</td>
+          <td>${usd(c.volume24h, { dec: 0 })}</td>
+          <td>${usd(c.marketCap, { dec: 0 })}</td>
+          <td>${frac(c.turnover, 3)}</td>
+          <td>${healthBadge(c.healthVerdict, c.healthBoost)}</td>
+        </tr>
+        <tr class="mover-detail-row">
+          <td colspan="7">
+            <details>
+              <summary>De ce e în listă: ${c.symbol ?? DASH} — ${summary}</summary>
+              <div class="mover-detail-body">
+                <p><b>Probabilitate:</b> ${prob(c.probability)} · <b>Nivel:</b> ${c.tier ?? DASH} ×${fix(c.lift, 1)} față de rata de bază ${prob(d.metrics?.baseRate)} · <b>Stadiu:</b> <span class="pill" data-tone="${st.tone}" data-tip="${tip(c.stageWhy ?? '')}">${st.label}</span></p>
+                <p><b>Data semnal:</b> ${c.asOf ?? DASH}${c.partialDay ? ' (zi în curs)' : ''}</p>
+                ${nFactors ? html`<h4>Factori principali (${nFactors})</h4><div class="chips">${c.factors.map(factorChip)}</div>` : ''}
+                ${nRules ? html`<h4>Reguli potrivite (${nRules})</h4>${rulesCell(c, rulesById)}` : ''}
+                ${((c.references ?? []).length || (c.similarTo ?? []).length) ? html`<h4>Seamănă cu</h4>${similarCell(c)}` : ''}
+                ${(c.risks ?? []).filter((x) => x.severity !== 'info').length ? html`<h4>Riscuri</h4><div class="chips">${c.risks.filter((x) => x.severity !== 'info').map((x) => html`<span class="pill" data-tone="${SEV_TONE[x.severity] ?? 'muted'}">${x.label}</span>`)}</div>` : ''}
+                ${allFactors(c)}
+                ${c.context?.catalysts?.length ? html`<p class="muted"><b>Evenimente 7 zile:</b> ${c.context.catalysts.join(', ')}</p>` : ''}
+                <p class="muted"><b>Listat:</b> spot ${(c.context?.spot ?? []).join(', ') || DASH} · perpetuale: ${c.context?.perps ?? 0}${c.context?.korean ? ' · bursă coreeană' : ''}${c.context?.alpha ? ' · Alpha' : ''}</p>
+              </div>
+            </details>
+          </td>
+        </tr>`;
+    })}</tbody>
   </table>`;
 }
 
@@ -197,11 +229,7 @@ export function runnersMarkup() {
       (EVAA, IRYS, BR și toți ceilalți detectați automat), cu probabilitatea calibrată, regulile potrivite, similaritatea și riscurile.
       Nu e recomandare de investiții.</p>
     ${qualityLine(d)}
-    ${d.candidates.length ? html`${candidatesCompactTable(d)}
-    <details class="runner-block">
-      <summary><h3>Detalii per runner (${d.candidates.length}) — probabilitate, factori, reguli, similaritate</h3></summary>
-      ${candidatesTable(d)}
-    </details>` : candidatesTable(d)}
+    ${candidatesCompactTable(d)}
     ${factorsTable(d)}${rulesTable(d)}${referencesBlock(d)}${eventsBlock(d)}
     ${(d.notes ?? []).length ? html`<p class="muted">${d.notes.join(' ')}</p>` : ''}
   </div>`;

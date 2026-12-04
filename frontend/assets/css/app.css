@@ -926,3 +926,13 @@ details.runner-block[open] > summary::before { content: '▾ '; }
   .movers.runners .chip, .movers.runners .chips > * { white-space: normal; word-break: normal; overflow-wrap: anywhere; }
   details.runner-all table, details.runner-block table { display: block; overflow-x: auto; }
 }
+
+
+/* expandable per-row details in movers tables (Potențiali runneri + Top 7 zile) */
+tr.mover-detail-row > td { padding: 0; border-top: 0; }
+tr.mover-detail-row details { padding: 6px 10px 10px; background: rgba(255,255,255,.03); }
+tr.mover-detail-row details > summary { cursor: pointer; color: var(--ink-2); font-size: var(--fs-xs); padding: 4px 0; }
+tr.mover-detail-row .mover-detail-body { margin-top: 6px; font-size: var(--fs-xs); line-height: 1.5; }
+tr.mover-detail-row .mover-detail-body h4 { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); margin: 10px 0 4px; }
+tr.mover-detail-row .mover-detail-body p { margin: 4px 0; }
+tr.mover-detail-row .mover-detail-body .chips { margin-top: 4px; }
