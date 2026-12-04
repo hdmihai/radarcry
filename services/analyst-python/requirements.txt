@@ -1,4 +1,4 @@
-fastapi>=0.115,<1.0
+fastapi>=0.115,<0.165  # 0.165.1 broke: fastapi/telemetry/_asgi.py get_logger() signature
 uvicorn[standard]>=0.30,<1.0
 pydantic>=2.7,<3.0
 pandas>=2.2,<4.0
