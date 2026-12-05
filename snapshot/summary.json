@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "4.0.0",
+  "generatedAt": "2026-12-05T17:17:37.724Z",
+  "mode": "live",
+  "overall": "HEALTHY",
+  "universe": {
+    "coingecko": 1000,
+    "coinmarketcap": 0,
+    "coinpaprika": 1600,
+    "binanceAlpha": 378,
+    "gateAlpha": 3652,
+    "alphaOnly": 3138,
+    "alphaOnlyEligible": 59,
+    "binanceAlphaOnly": 23,
+    "gateAlphaOnly": 2881,
+    "alphaPrograms": {
+      "binance": 376,
+      "gate": 3343,
+      "both": 347
+    },
+    "merged": 4138,
+    "excluded": 3608,
+    "eligible": 530,
+    "deep": 530,
+    "priority": 84,
+    "horizon": 530,
+    "discovered": 530,
+    "published": 150,
+    "validity": {
+      "valid": 406,
+      "pending": 0,
+      "rejected": 124
+    },
+    "futures": 513,
+    "rolling": {
+      "tiers": {
+        "candles": 474,
+        "dex": 422,
+        "security": {
+          "fresh": 11,
+          "carried": 410
+        },
+        "detail": {
+          "fresh": 7,
+          "carried": 504
+        },
+        "holdersInfo": 46,
+        "holderLists": 0,
+        "dev": 32,
+        "mentions": 0
+      },
+      "cache": {
+        "projects": 530,
+        "security": 424,
+        "detail": 514,
+        "holdersInfo": 261,
+        "dev": 122,
+        "mentions": 0,
+        "windowHours": 72,
+        "ttlHours": {
+          "security": 168,
+          "detail": 336
+        }
+      }
+    },
+    "crossListed": 0
+  },
+  "signals": {
+    "WATCH": 20,
+    "LATE": 6,
+    "NONE": 52,
+    "AVOID": 72
+  },
+  "top": [
+    {
+      "symbol": "ELSA",
+      "cri": 59.9,
+      "signal": "WATCH",
+      "stage": "BASE"
+    },
+    {
+      "symbol": "O",
+      "cri": 57.8,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "CT",
+      "cri": 56.1,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "IDOL",
+      "cri": 55.8,
+      "signal": "WATCH",
+      "stage": "POST_EXPANSION"
+    },
+    {
+      "symbol": "UP",
+      "cri": 54.1,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "FIGHT",
+      "cri": 53.1,
+      "signal": "LATE",
+      "stage": "EXPANSION"
+    },
+    {
+      "symbol": "LISTA",
+      "cri": 53,
+      "signal": "WATCH",
+      "stage": "BASE"
+    },
+    {
+      "symbol": "MEME",
+      "cri": 52.5,
+      "signal": "WATCH",
+      "stage": "ACCELERATION"
+    },
+    {
+      "symbol": "SOMI",
+      "cri": 52.3,
+      "signal": "WATCH",
+      "stage": "DECLINE"
+    },
+    {
+      "symbol": "CKB",
+      "cri": 52.3,
+      "signal": "LATE",
+      "stage": "EXPANSION"
+    }
+  ]
+}
