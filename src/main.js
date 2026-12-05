@@ -28,8 +28,10 @@ import { createNodeReal, createSolanaRpc } from './adapters/outbound/providers/h
 import { createGithub, createYouTube } from './adapters/outbound/providers/social.js';
 import { createCryptoQuant } from './adapters/outbound/providers/cryptoquant.js';
 import { createFsStateRepository } from './adapters/outbound/state/fs-state-repository.js';
+import { createFsHistoryStore } from './adapters/outbound/history/fs-history-store.js';
 import { createFsSnapshotPublisher } from './adapters/outbound/publishing/fs-snapshot-publisher.js';
 import { attachResearch } from './application/use-cases/attach-research.js';
+import { writeDailySnapshot } from './application/use-cases/daily-snapshot.js';
 import { createLogger, createTelemetry, fixedClock, systemClock } from './adapters/outbound/system/system.js';
 import { createDemoMarket } from './adapters/outbound/fixtures/demo-market.js';
 import { createFixtureProviders } from './adapters/outbound/fixtures/fixture-providers.js';
@@ -102,6 +104,7 @@ async function scan(opts) {
   }
   const stateRepo = createFsStateRepository({ dir: stateDir, logger });
   const publisher = createFsSnapshotPublisher({ outDir, schemaPath: join(ROOT, 'schema', 'latest.schema.json'), logger });
+  const historyStore = createFsHistoryStore({ root: join(outDir, 'history') });
 
   if (opts.fixtures) {
     const endMs = opts.at ? Date.parse(opts.at) : Math.floor(Date.now() / 3_600_000) * 3_600_000;
@@ -119,6 +122,7 @@ async function scan(opts) {
         providers,
         stateRepo,
         publisher,
+        historyStore,
         referencesConfig: references,
         manualCatalysts: catalysts,
         winnersSeed: winners,
@@ -151,6 +155,7 @@ async function scan(opts) {
   try {
     const result = await runScan({
       clock, logger, telemetry, providers, stateRepo, publisher,
+      historyStore,
       referencesConfig: references, manualCatalysts: catalysts, winnersSeed: winners, labels,
       keys, keyed, quotaGate, mode: 'live',
     }, config);
@@ -237,6 +242,34 @@ async function attachResearchCommand(opts) {
   return 0;
 }
 
+async function dailySnapshotCommand(opts) {
+  const logger = createLogger({ verbose: Boolean(opts.verbose) });
+  const outDir = resolve(opts.out ?? process.env.CRI_OUT_DIR ?? join(ROOT, 'data'));
+  const latestPath = join(outDir, 'latest.json');
+  const historyStore = createFsHistoryStore({ root: join(outDir, 'history') });
+  const snapshot = await readJsonOptional(latestPath);
+
+  if (!snapshot) {
+    console.log('[daily-snapshot] latest.json missing — skipping');
+    return 0;
+  }
+
+  const result = await writeDailySnapshot({
+    snapshot,
+    historyStore,
+    nowMs: Date.now(),
+    logger,
+  });
+
+  if (!result.ok) {
+    console.error(`[daily-snapshot] failed: ${result.error}`);
+    return 1;
+  }
+
+  console.log(`[daily-snapshot] wrote ${result.written} assets; removed ${result.removed} old snapshots`);
+  return 0;
+}
+
 const HELP = `CRI Radar 4.0 — Crypto Research Intelligence
 
 Întrebarea la care răspunde proiectul:
@@ -248,6 +281,8 @@ Utilizare:
                         [--deep 60] [--horizon 1000] [--futures-max 1000]
                         [--out data] [--state .cri-state] [--verbose]
   node src/main.js pulse [--out data]   reîmprospătează preț, funding și open interest peste ultimul snapshot
+  node src/main.js daily-snapshot [--out data]
+                                        salvează snapshot-ul zilnic MC/OI/volum/funding/holders
   node src/main.js probe [--json] [--json-out probe.json] [--settle 15]
                                         verifică fiecare sursă gratuită și raportează ce funcționează
   node src/main.js probe --gate probe.json
@@ -273,6 +308,8 @@ async function main(argv) {
       return pulse(opts);
     case 'attach-research':
       return attachResearchCommand(opts);
+    case 'daily-snapshot':
+      return dailySnapshotCommand(opts);
     case 'probe': {
       const { probeSources } = await import('../scripts/probe-sources.js');
       const settle = Number(opts.settle);

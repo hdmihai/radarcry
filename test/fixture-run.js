@@ -27,11 +27,12 @@ export async function runFixtureDays({ days = 1, endMs = END_MS, configPatch = n
   const market = createDemoMarket({ endMs });
   const stateRepo = createFsStateRepository({ dir: stateDir });
   const publisher = createFsSnapshotPublisher({ outDir, schemaPath: join(ROOT, 'schema', 'latest.schema.json') });
+  const historyDir = join(outDir, 'history');
   const snapshots = [];
   for (let d = days - 1; d >= 0; d -= 1) {
     const clock = fixedClock(endMs - d * 86_400_000);
     const providers = createFixtureProviders({ market, clock });
-    const r = await runScan({ clock, logger: silentLogger, telemetry: createTelemetry(), providers, stateRepo, publisher, referencesConfig: references, manualCatalysts: catalysts, winnersSeed: winners, mode: 'fixture' }, config);
+    const r = await runScan({ clock, logger: silentLogger, telemetry: createTelemetry(), providers, stateRepo, publisher, historyDir, referencesConfig: references, manualCatalysts: catalysts, winnersSeed: winners, mode: 'fixture' }, config);
     snapshots.push(r.snapshot);
   }
   return { snapshots, dir, stateDir, outDir, config, cleanup: () => rm(dir, { recursive: true, force: true }) };

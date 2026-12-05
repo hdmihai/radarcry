@@ -43,6 +43,8 @@ import { quotaPlan } from '../../domain/budget/quota.js';
 import { ensureReferences, referencesView } from './references.js';
 import { researchAsset, toCandidateView } from './research.js';
 import { collectDeepData } from './deep-research.js';
+import { collectHistory } from './collect-history.js';
+import { writeDailySnapshot } from './daily-snapshot.js';
 import { discoverAsset, labelIndexFrom, prescreenAsset } from './discovery.js';
 import { sevenDayMovers } from './seven-day-movers.js';
 import { futuresView, pickWatchlist, runFuturesRadar } from './futures-radar.js';
@@ -68,7 +70,7 @@ const safe = async (fn) => {
  * @param {any} config
  */
 export async function runScan(deps, config) {
-  const { clock, logger, telemetry, providers: P, stateRepo, publisher } = deps;
+  const { clock, logger, telemetry, providers: P, stateRepo, publisher, historyStore } = deps;
   const startedMs = clock.now();
   const nowMs = startedMs;
   const t0 = globalThis.performance?.now?.() ?? Date.now(); // wall-clock duration (domain time may be fixed in replays)
@@ -314,6 +316,9 @@ export async function runScan(deps, config) {
     nowMs,
     skipRotation: preRejectedKeys,
   });
+  if (historyStore) {
+    await collectHistory({ deepData, targets, historyStore, nowMs, logger });
+  }
   const hasDeep = (key) => {
     const d = deepData.get(key);
     return Boolean(d && Object.keys(d).length);
@@ -699,6 +704,9 @@ export async function runScan(deps, config) {
     forecast: { byKey: fc.byKey, targets: fPolicy.targets, isRejected: (key) => validity.get(key)?.status === VALIDITY.REJECTED },
     meta: { generatedAt: nowIso, runId, mode: deps.mode },
   });
+  if (historyStore) {
+    await writeDailySnapshot({ snapshot, historyStore, nowMs, logger });
+  }
   const published = await publisher.publish(snapshot, { universe: universeDoc });
   logger.info(`snapshot publicat: ${published.path} (${Math.round(published.bytes / 1024)} KB)${published.universe ? ` + univers ${universeDoc.assets.rows.length} proiecte, ${universeDoc.futures.rows.length} perpetue (${Math.round(published.universe.bytes / 1024)} KB)` : ''}`);
 
