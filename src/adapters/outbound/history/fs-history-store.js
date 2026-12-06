@@ -1,4 +1,4 @@
-import { mkdir, readdir, rename, stat, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 async function writeAtomic(path, body) {
@@ -15,6 +15,14 @@ export function createFsHistoryStore({ root }) {
     async stat(relativePath) {
       try {
         return await stat(path(relativePath));
+      } catch {
+        return null;
+      }
+    },
+
+    async read(relativePath) {
+      try {
+        return await readFile(path(relativePath), 'utf8');
       } catch {
         return null;
       }

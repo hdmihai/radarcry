@@ -289,7 +289,11 @@ test('entries are frozen at discovery and scored later with prices read later', 
   assert.deepEqual(early[0].outcomes, {});
 
   // At +7 days the entry is scored against the price we read then — never re-decided.
-  const scored = scoreEntries({ entries: [entry], priceByKey: new Map([['k1', 1.4]]), nowMs: JUN15 + 7 * DAY, btcChangePct: { 7: 5 } });
+  const btcCandles = [
+    { t: JUN15, c: 100, closed: true },
+    { t: JUN15 + 7 * DAY, c: 105, closed: true },
+  ];
+  const scored = scoreEntries({ entries: [entry], priceByKey: new Map([['k1', 1.4]]), nowMs: JUN15 + 7 * DAY, btcCandles });
   assert.equal(scored[0].outcomes[7].returnPct, 40);
   assert.equal(scored[0].outcomes[7].win, true);
   assert.equal(scored[0].outcomes[7].alphaPct, 35, 'the benchmark is subtracted, so the number is alpha');

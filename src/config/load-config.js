@@ -98,6 +98,12 @@ function validate(c) {
   const cohort = c.trackRecord?.cohort ?? {};
   if (!(cohort.minOpportunity >= 0 && cohort.minOpportunity <= 100)) errs.push('trackRecord.cohort.minOpportunity trebuie să fie între 0 și 100');
   if (!(cohort.maxRisk >= 0 && cohort.maxRisk <= 100)) errs.push('trackRecord.cohort.maxRisk trebuie să fie între 0 și 100');
+  if (
+    cohort.minStage !== undefined &&
+    !(Number.isInteger(cohort.minStage) && cohort.minStage >= 0 && cohort.minStage <= 5)
+  ) {
+    errs.push('trackRecord.cohort.minStage trebuie să fie un întreg între 0 și 5');
+  }
   // The validity gate: every threshold is optional (the domain has defaults) but must be sane.
   const v = c.validity ?? {};
   const pct = (k) => v[k] === undefined || (v[k] >= 0 && v[k] <= 100);

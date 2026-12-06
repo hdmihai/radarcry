@@ -51,27 +51,76 @@ export function openEntry({ asset, verdict, changed, risk, nowMs }) {
 }
 
 /**
- * Score every open entry against the current price. Only horizons that have actually elapsed are
- * filled in, and an entry is closed once its longest horizon is scored.
- *
- * @param {{entries:any[], priceByKey:Map<string, number|null>, btcChangePct?:Record<number, number|null>, nowMs:number}} input
+ * The last closed daily candle whose period began at or before `maturityMs`.
+ * This is point-in-time safe: it never reads a candle that closes after maturity.
  */
-export function scoreEntries({ entries, priceByKey, nowMs, btcChangePct = {} }) {
+export function maturityPrice(candles, maturityMs) {
+  if (!Array.isArray(candles)) return null;
+
+  let price = null;
+  for (const candle of candles) {
+    if (!candle || candle.closed !== true) continue;
+    if (!isNum(candle.t) || !isNum(candle.c)) continue;
+    if (candle.t > maturityMs) break;
+    price = candle.c;
+  }
+
+  return price;
+}
+
+/**
+ * Score every open entry against the PIT close at maturity. Only horizons that have actually
+ * elapsed are filled in, and an entry is closed once its longest horizon is scored.
+ *
+ * @param {{
+ *   entries:any[],
+ *   priceByKey?:Map<string, number|null>,
+ *   candlesByKey?:Map<string, any[]|null>,
+ *   btcCandles?:any[]|null,
+ *   nowMs:number
+ * }} input
+ */
+export function scoreEntries({
+  entries,
+  priceByKey,
+  candlesByKey = new Map(),
+  btcCandles = [],
+  nowMs,
+}) {
   const out = [];
+
   for (const e of entries ?? []) {
     const next = { ...e, outcomes: { ...(e.outcomes ?? {}) } };
-    const price = priceByKey?.get?.(e.key) ?? null;
-    const elapsedDays = (nowMs - e.openedAtMs) / DAY_MS;
+
     for (const h of HORIZONS) {
       if (next.outcomes[h]) continue;
-      if (elapsedDays < h) continue;
-      // Score with whatever price we have at the first run past the horizon.
+
+      const maturityMs = e.openedAtMs + h * DAY_MS;
+      if (nowMs < maturityMs) continue;
+
+      const candles = candlesByKey?.get?.(e.key) ?? null;
+      const price = maturityPrice(candles, maturityMs)
+        ?? priceByKey?.get?.(e.key)
+        ?? null;
+
+      const btcEntry = maturityPrice(btcCandles, e.openedAtMs);
+      const btcMaturity = maturityPrice(btcCandles, maturityMs);
+      const bench = isNum(btcEntry) && isNum(btcMaturity) && btcEntry > 0
+        ? pctChange(btcEntry, btcMaturity)
+        : null;
+
       if (!isNum(price) || !isNum(e.entryPrice) || e.entryPrice <= 0) {
-        next.outcomes[h] = { at: new Date(nowMs).toISOString(), returnPct: null, win: null, note: 'preț indisponibil la scadență' };
+        next.outcomes[h] = {
+          at: new Date(nowMs).toISOString(),
+          returnPct: null,
+          win: null,
+          note: 'preț indisponibil la scadență',
+        };
         continue;
       }
+
       const ret = pctChange(e.entryPrice, price);
-      const bench = isNum(btcChangePct[h]) ? btcChangePct[h] : null;
+
       next.outcomes[h] = {
         at: new Date(nowMs).toISOString(),
         priceAt: price,
@@ -79,12 +128,14 @@ export function scoreEntries({ entries, priceByKey, nowMs, btcChangePct = {} }) 
         benchmarkPct: isNum(bench) ? round(bench, 2) : null,
         alphaPct: isNum(bench) ? round(ret - bench, 2) : null,
         win: ret >= WIN_THRESHOLD_PCT,
-        daysLate: round(elapsedDays - h, 1),
+        daysLate: round(Math.max(0, (nowMs - maturityMs) / DAY_MS), 1),
       };
     }
+
     if (HORIZONS.every((h) => next.outcomes[h])) next.closed = true;
     out.push(next);
   }
+
   return out;
 }
 
@@ -93,13 +144,17 @@ export function scoreEntries({ entries, priceByKey, nowMs, btcChangePct = {} }) 
  */
 export function trackRecord(entries, { nowMs } = {}) {
   const horizons = {};
+
   for (const h of HORIZONS) {
-    const scored = (entries ?? []).map((e) => e.outcomes?.[h]).filter((o) => o && isNum(o.returnPct));
+    const scored = (entries ?? [])
+      .map((e) => e.outcomes?.[h])
+      .filter((o) => o && isNum(o.returnPct));
     const wins = scored.filter((o) => o.win).length;
     const n = scored.length;
     const w = wilson(wins, n);
     const rets = scored.map((o) => o.returnPct).sort((a, b) => a - b);
     const alphas = scored.map((o) => o.alphaPct).filter(isNum);
+
     horizons[h] = {
       horizonDays: h,
       n,
@@ -109,7 +164,9 @@ export function trackRecord(entries, { nowMs } = {}) {
       medianReturnPct: n ? round(rets[Math.floor(rets.length / 2)], 2) : null,
       bestPct: n ? round(rets[rets.length - 1], 2) : null,
       worstPct: n ? round(rets[0], 2) : null,
-      medianAlphaPct: alphas.length ? round(alphas.sort((a, b) => a - b)[Math.floor(alphas.length / 2)], 2) : null,
+      medianAlphaPct: alphas.length
+        ? round(alphas.sort((a, b) => a - b)[Math.floor(alphas.length / 2)], 2)
+        : null,
       sufficient: n >= 20,
       note: n === 0
         ? 'nicio intrare nu a ajuns încă la această scadență'
@@ -118,7 +175,9 @@ export function trackRecord(entries, { nowMs } = {}) {
           : null,
     };
   }
+
   const open = (entries ?? []).filter((e) => !e.closed).length;
+
   return {
     cohort: `Stage ${COHORT.minStage} + Oportunitate > ${COHORT.minOpportunity} + Risc < ${COHORT.maxRisk}`,
     winThresholdPct: WIN_THRESHOLD_PCT,
@@ -134,9 +193,11 @@ export function trackRecord(entries, { nowMs } = {}) {
 /** Which change families have actually preceded a win? Pure bookkeeping, no claim of causality. */
 export function familyPerformance(entries, horizon = 14) {
   const byFamily = new Map();
+
   for (const e of entries ?? []) {
     const o = e.outcomes?.[horizon];
     if (!o || !isNum(o.returnPct)) continue;
+
     for (const f of e.families ?? []) {
       const b = byFamily.get(f) ?? { family: f, n: 0, wins: 0, returns: [] };
       b.n += 1;
@@ -145,9 +206,11 @@ export function familyPerformance(entries, horizon = 14) {
       byFamily.set(f, b);
     }
   }
+
   return [...byFamily.values()].map((b) => {
     const w = wilson(b.wins, b.n);
     const sorted = [...b.returns].sort((a, b2) => a - b2);
+
     return {
       family: b.family,
       n: b.n,

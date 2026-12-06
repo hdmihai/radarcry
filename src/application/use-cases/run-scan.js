@@ -37,13 +37,37 @@ import { rankCandidates } from '../../domain/discovery/classify.js';
 import { prescreenPicks } from '../../domain/discovery/prescreen.js';
 import { buildAlerts, lastSeenRecord } from '../../domain/alerts/alerts.js';
 import { familyPerformance, openEntry, qualifiesForCohort, scoreEntries, trackRecord } from '../../domain/backtest/journal.js';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function cohortKeys(entries) {
+  return (entries ?? []).map((e) => e.key).filter(Boolean);
+}
+
+async function readDailyCandles(historyStore, key) {
+  if (!historyStore || !key) return null;
+
+  const relativePath = `ohlc/${historyKeySafe(key)}/1d.json`;
+  const info = await historyStore.stat(relativePath);
+  if (!info) return null;
+
+  const body = await historyStore.read(relativePath);
+  if (!body) return null;
+
+  try {
+    const candles = JSON.parse(body);
+    return Array.isArray(candles) ? candles : null;
+  } catch {
+    return null;
+  }
+}
 import { parity } from '../../domain/benchmark/parity.js';
 import { platformLinks } from '../../domain/platforms/registry.js';
 import { quotaPlan } from '../../domain/budget/quota.js';
 import { ensureReferences, referencesView } from './references.js';
 import { researchAsset, toCandidateView } from './research.js';
 import { collectDeepData } from './deep-research.js';
-import { collectHistory } from './collect-history.js';
+import { collectHistory, historyKeySafe } from './collect-history.js';
 import { writeDailySnapshot } from './daily-snapshot.js';
 import { discoverAsset, labelIndexFrom, prescreenAsset } from './discovery.js';
 import { sevenDayMovers } from './seven-day-movers.js';
@@ -429,18 +453,75 @@ export async function runScan(deps, config) {
   const futures = await runFuturesRadar({ watchlist, providers: P, cfg: config.futures, timeLeft, logger, nowMs, candles: deepData });
 
   // 11) Track record: score what is due, open what qualifies now.
-  const priceByKey = new Map(merged.filter((a) => isNum(a.market.price)).map((a) => [a.key, a.market.price]));
-  const btc = merged.find((a) => a.symbol === 'BTC');
-  const btcChangePct = { 7: btc?.market?.change?.d7 ?? null, 14: null, 30: btc?.market?.change?.d30 ?? null };
-  let cohortEntries = scoreEntries({ entries: state.cohort ?? [], priceByKey, nowMs, btcChangePct });
-  const openIds = new Set(cohortEntries.filter((e) => !e.closed).map((e) => e.key));
+  const priceByKey = new Map(
+    merged
+      .filter((a) => isNum(a.market.price))
+      .map((a) => [a.key, a.market.price]),
+  );
+
+  const candlesByKey = new Map();
+  if (historyStore) {
+    for (const key of new Set([
+      ...cohortKeys(state.cohort),
+      ...rankedValid.map((r) => r.asset.key),
+    ])) {
+      const candles = await readDailyCandles(historyStore, key);
+      if (candles?.length) candlesByKey.set(key, candles);
+    }
+  }
+
+  // BTC is resolved dynamically: it may not be in the small-cap universe, and its key
+  // differs across providers — never hardcode it.
+  const btcAsset = merged.find((a) => a.symbol === 'BTC');
+  const btcCandles = btcAsset ? (candlesByKey.get(btcAsset.key) ?? []) : [];
+
+  let cohortEntries = scoreEntries({
+    entries: state.cohort ?? [],
+    priceByKey,
+    candlesByKey,
+    btcCandles,
+    nowMs,
+  });
+
+  const lastClosedAtByKey = new Map();
+  for (const entry of cohortEntries) {
+    if (entry.closed && isNum(entry.openedAtMs)) {
+      lastClosedAtByKey.set(entry.key, entry.openedAtMs);
+    }
+  }
+
+  const openIds = new Set(
+    cohortEntries.filter((e) => !e.closed).map((e) => e.key),
+  );
+  const cooldownMs = (config.trackRecord?.cooldownDays ?? 14) * DAY_MS;
+
   for (const r of rankedValid) {
     if (!qualifiesForCohort(r.verdict, config.trackRecord?.cohort)) continue;
-    if (openIds.has(r.asset.key)) continue;
-    cohortEntries.push(openEntry({ asset: r.asset, verdict: r.verdict, changed: r.changed, risk: r.risk, nowMs }));
-    openIds.add(r.asset.key);
+
+    const key = r.asset.key;
+    if (openIds.has(key)) continue;
+
+    const lastClosedAt = lastClosedAtByKey.get(key);
+    if (isNum(lastClosedAt) && nowMs - lastClosedAt < cooldownMs) continue;
+
+    cohortEntries.push(
+      openEntry({
+        asset: r.asset,
+        verdict: r.verdict,
+        changed: r.changed,
+        risk: r.risk,
+        nowMs,
+      }),
+    );
+    openIds.add(key);
   }
-  cohortEntries = cohortEntries.filter((e) => nowMs - e.openedAtMs <= (config.trackRecord?.retentionDays ?? 180) * 86_400_000);
+
+  cohortEntries = cohortEntries.filter(
+    (e) =>
+      nowMs - e.openedAtMs <=
+      (config.trackRecord?.retentionDays ?? 180) * DAY_MS,
+  );
+
   const record = trackRecord(cohortEntries, { nowMs });
 
   // 12) Alerts (transitions against the previous run).
