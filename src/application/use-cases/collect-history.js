@@ -2,6 +2,41 @@ export function historyKeySafe(key) {
   return String(key).replaceAll(':', '_').replaceAll('/', '_');
 }
 
+/**
+ * Merge daily candles by timestamp. A provider window that is shorter than the stored
+ * history must never erase older observations; a candle with the same timestamp replaces
+ * only that exact observation.
+ */
+export async function upsertCandles({ historyStore, relativePath, candles }) {
+  if (!historyStore) throw new TypeError('historyStore missing');
+  if (typeof relativePath !== 'string' || !relativePath) throw new TypeError('relativePath missing');
+  if (!Array.isArray(candles)) throw new TypeError('candles must be an array');
+
+  const existing = await historyStore.read(relativePath);
+  let prior = [];
+
+  if (existing) {
+    try {
+      const parsed = JSON.parse(existing);
+      if (Array.isArray(parsed)) prior = parsed;
+    } catch {
+      prior = [];
+    }
+  }
+
+  const byTime = new Map();
+  for (const candle of prior) {
+    if (candle && Number.isFinite(candle.t)) byTime.set(candle.t, candle);
+  }
+  for (const candle of candles) {
+    if (candle && Number.isFinite(candle.t)) byTime.set(candle.t, candle);
+  }
+
+  const merged = [...byTime.values()].sort((a, b) => a.t - b.t);
+  await historyStore.write(relativePath, JSON.stringify(merged));
+  return merged;
+}
+
 export async function collectHistory({
   deepData,
   targets,
@@ -54,7 +89,7 @@ export async function collectHistory({
       continue;
     }
 
-    await historyStore.write(relativePath, JSON.stringify(normalized));
+    await upsertCandles({ historyStore, relativePath, candles: normalized });
     written += 1;
     logger?.debug?.(`collect-history: ${key} -> ${normalized.length} candles`);
   }

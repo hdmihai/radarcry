@@ -67,7 +67,7 @@ import { quotaPlan } from '../../domain/budget/quota.js';
 import { ensureReferences, referencesView } from './references.js';
 import { researchAsset, toCandidateView } from './research.js';
 import { collectDeepData } from './deep-research.js';
-import { collectHistory, historyKeySafe } from './collect-history.js';
+import { collectHistory, historyKeySafe, upsertCandles } from './collect-history.js';
 import { writeDailySnapshot } from './daily-snapshot.js';
 import { discoverAsset, labelIndexFrom, prescreenAsset } from './discovery.js';
 import { sevenDayMovers } from './seven-day-movers.js';
@@ -473,7 +473,19 @@ export async function runScan(deps, config) {
   // BTC is resolved dynamically: it may not be in the small-cap universe, and its key
   // differs across providers — never hardcode it.
   const btcAsset = merged.find((a) => a.symbol === 'BTC');
-  const btcCandles = btcAsset ? (candlesByKey.get(btcAsset.key) ?? []) : [];
+  let btcCandles = btcAsset ? (candlesByKey.get(btcAsset.key) ?? []) : [];
+
+  if (historyStore) {
+    const btcKlines = await safe(() => P.binanceSpot.klines('BTCUSDT', '1d', 60));
+
+    if (btcKlines.ok && Array.isArray(btcKlines.data) && btcKlines.data.length) {
+      btcCandles = await upsertCandles({
+        historyStore,
+        relativePath: 'ohlc/benchmark_btc/1d.json',
+        candles: btcKlines.data,
+      });
+    }
+  }
 
   let cohortEntries = scoreEntries({
     entries: state.cohort ?? [],
