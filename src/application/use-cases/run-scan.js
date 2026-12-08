@@ -36,7 +36,7 @@ import { coverageReport } from '../../domain/quality/data-quality.js';
 import { rankCandidates } from '../../domain/discovery/classify.js';
 import { prescreenPicks } from '../../domain/discovery/prescreen.js';
 import { buildAlerts, lastSeenRecord } from '../../domain/alerts/alerts.js';
-import { familyPerformance, openEntry, qualifiesForCohort, scoreEntries, trackRecord } from '../../domain/backtest/journal.js';
+import { backfillBenchmarkOutcomes, familyPerformance, openEntry, qualifiesForCohort, scoreEntries, trackRecord } from '../../domain/backtest/journal.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -544,6 +544,7 @@ export async function runScan(deps, config) {
   const compactForJournal = researched.filter((r) => isValid(r.asset.key)).map((r) => ({ key: r.asset.key, symbol: r.asset.symbol, price: r.lf.price, signal: r.signal, cri: r.cri, analog: r.analogs.best, stage: r.stageInfo.stage }));
   const watch = watchlistChanges(compactForJournal, state.lastSeen, nowIso);
   const journal = updateJournal(state.journal, compactForJournal.filter((c) => full.get(c.key)?.depth === 'deep'), nowMs, { horizonsDays: [7, 14, 30], hitThresholdPct: 25, cooldownDays: 14, retentionDays: 180 }, priceByKey);
+  journal.entries = backfillBenchmarkOutcomes(journal.entries, btcCandles);
 
   // 14) Health, quota, parity.
   const telemetrySummary = telemetry.summary();

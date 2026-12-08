@@ -44,3 +44,6 @@ data/history/**
 !data/history/ohlc/.gitkeep
 !data/history/snapshots/
 !data/history/snapshots/.gitkeep
+
+# Faza 8b — local backup/worktree material (56 MB, not for git)
+.faza8b-backup/

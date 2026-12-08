@@ -221,3 +221,41 @@ export function familyPerformance(entries, horizon = 14) {
     };
   }).sort((a, b) => (b.winRate ?? 0) - (a.winRate ?? 0));
 }
+
+/**
+ * Backfill only missing benchmark/alpha fields for already-scored outcomes.
+ * Never changes returnPct, win, entryPrice, openedAt, or creates new outcomes.
+ */
+export function backfillBenchmarkOutcomes(entries, btcCandles) {
+  if (!Array.isArray(entries)) return [];
+
+  return entries.map((entry) => {
+    const next = { ...entry, outcomes: { ...(entry.outcomes ?? {}) } };
+
+    for (const horizon of HORIZONS) {
+      const outcome = next.outcomes[horizon];
+      if (!outcome || !isNum(outcome.returnPct) || isNum(outcome.alphaPct)) continue;
+
+      const maturityMs = entry.openedAtMs + horizon * DAY_MS;
+      const btcEntry = maturityPrice(btcCandles, entry.openedAtMs);
+      const btcMaturity = maturityPrice(btcCandles, maturityMs);
+      const benchmark = isNum(btcEntry) && isNum(btcMaturity) && btcEntry > 0
+        ? pctChange(btcEntry, btcMaturity)
+        : null;
+
+      if (!isNum(benchmark)) continue;
+
+      const actualReturn = isNum(outcome.priceAt) && isNum(entry.entryPrice) && entry.entryPrice > 0
+        ? pctChange(entry.entryPrice, outcome.priceAt)
+        : outcome.returnPct;
+
+      next.outcomes[horizon] = {
+        ...outcome,
+        benchmarkPct: round(benchmark, 2),
+        alphaPct: round(actualReturn - benchmark, 2),
+      };
+    }
+
+    return next;
+  });
+}
