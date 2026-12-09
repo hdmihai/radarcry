@@ -148,11 +148,12 @@
       }
     },
     "research": {
-      "description": "Research features din motorul Python (momentum, liquidity). Opțional — snapshot-urile fără Python research nu îl au.",
+      "description": "Research features din motorul Python (momentum, liquidity) + jurnalul de backtest Node (backtest). Opțional — snapshot-urile fără research nu îl au.",
       "type": "object",
       "properties": {
         "momentum":  { "type": ["object", "null"] },
-        "liquidity": { "type": ["object", "null"] }
+        "liquidity": { "type": ["object", "null"] },
+        "backtest":  { "type": ["object", "null"] }
       }
     }
   },
