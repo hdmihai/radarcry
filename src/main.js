@@ -247,12 +247,16 @@ async function attachResearchCommand(opts) {
   // first latest.json (with research.backtest nested), then data/backtest.json
   // (flat, for the backtest view that reads it directly).
   try {
-    const stateDir = resolve(opts.state ?? join(ROOT, '.cri-state'));
+    const stateDir = resolve(opts.state ?? join(ROOT, '.state'));
     const stateRepo = createFsStateRepository({ dir: stateDir });
     const state = await stateRepo.load();
     const journalEntries = state?.journal?.entries ?? [];
 
-    if (journalEntries.length) {
+    // Always publish, even with empty entries. The dashboard renders "no cohort yet"
+    // when entries is empty, and data/backtest.json stays a valid contract for
+    // external consumers. Skipping silently (the old `if (journalEntries.length)`)
+    // made production look broken: no file, no log, no signal.
+    {
       const historyStore = createFsHistoryStore({ root: join(outDir, 'history') });
       let btcCandles = [];
       try {

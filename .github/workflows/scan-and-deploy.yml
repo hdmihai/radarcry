@@ -179,7 +179,7 @@ jobs:
       - name: Attach research to snapshot
         if: env.MODE == 'live'
         continue-on-error: true
-        run: node src/main.js attach-research
+        run: node src/main.js attach-research --state .state
       - name: Potential runners (demo, simulated market)
         if: env.MODE == 'demo'
         env:
@@ -218,6 +218,15 @@ jobs:
           if [ -d data/history ]; then
             rm -rf .state/history
             cp -a data/history .state/history
+          fi
+
+      - name: Preserve published snapshot
+        if: env.MODE == 'live'
+        run: |
+          if [ -f data/latest.json ]; then
+            mkdir -p .state/snapshot
+            cp data/latest.json .state/snapshot/latest.json
+            cp data/universe.json .state/snapshot/universe.json 2>/dev/null || true
           fi
 
       - name: Save research state (single-commit orphan branch)
