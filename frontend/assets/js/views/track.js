@@ -5,6 +5,93 @@ import { L } from '../core/labels.js';
 import { wilsonChart } from '../charts/ci.js';
 import { refChip } from './widgets.js';
 
+/**
+ * Cohort backtest (Faza 8b): journal opened at discovery (Stage 2 + opportunity > 80
+ * + risk < 60), closed when the PIT candle at maturity is read. Same shape family as
+ * trackRecord, but a different sample — the discovery cohort, not the published signals.
+ */
+function cohortHorizonRows(trackRecord) {
+  const out = [];
+  for (const h of [7, 14, 30]) {
+    const o = trackRecord?.horizons?.[h];
+    if (!o) continue;
+    out.push({
+      type: 'COHORT',
+      days: h,
+      hits: o.wins ?? 0,
+      n: o.n ?? 0,
+      hitRate: o.winRate ?? 0,
+      ciLow: o.ci95?.low ?? null,
+      ciHigh: o.ci95?.high ?? null,
+      meanReturnPct: o.medianReturnPct,
+    });
+  }
+  return out;
+}
+
+function familyTableRows(family) {
+  if (!Array.isArray(family) || !family.length) return [];
+  return family
+    .filter((f) => (f.n ?? 0) > 0)
+    .slice(0, 10)
+    .map((f) => ({
+      family: f.family,
+      n: f.n,
+      winRate: f.winRate,
+      ci95: f.ci95,
+      medianReturnPct: f.medianReturnPct,
+      sufficient: f.sufficient,
+    }));
+}
+
+function cohortSection(s) {
+  const bt = s.research?.backtest;
+  if (!bt || !bt.trackRecord) return null;
+  const tr = bt.trackRecord;
+  const rows = cohortHorizonRows(tr);
+  const fam = familyTableRows(bt.family);
+  if (!rows.length && !fam.length) return null;
+  const chart = rows.length
+    ? wilsonChart({ COHORT: { horizons: rows } }, ['COHORT'], { COHORT: 'Cohort (Stage 2+, opp > 80, risk < 60)' })
+    : null;
+  return html`
+    <section class="section">
+      <h3 class="section-title">Cohort backtest — jurnalul PIT (Faza 8b)</h3>
+      <p class="small ink2">Intrările din cohort sunt înregistrate la momentul descoperirii (Stage 2 + oportunitate &gt; 80 + risc &lt; 60) și evaluate ulterior cu prețuri PIT (fără look-ahead). Alpha = randamentul tokenului − randamentul BTC în același orizont. Intervalele sunt Wilson 95%.</p>
+      <div class="cols-2" style="margin-top:12px">
+        <section class="panel">${chart ?? html`<div class="empty"><strong>Cohort-ul nu are încă rezultate închise.</strong>Primele ferestre de 7 zile se închid după prima săptămână de rulări.</div>`}</section>
+        <section>
+          ${rows.length ? html`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Orizont</th><th class="n">n</th><th class="n">Win rate</th><th class="n">CI 95%</th><th class="n">Median return</th><th class="n">Median alpha</th></tr></thead><tbody>
+            ${rows.map((r) => {
+              const o = tr.horizons?.[r.days] ?? {};
+              return html`<tr>
+                <td>${r.days} zile${o.sufficient === false ? html` <span class="pill" data-tone="warning">eșantion mic</span>` : ''}</td>
+                <td class="n">${r.n}</td>
+                <td class="n">${r.n ? `${r.hitRate.toFixed(1)}%` : '—'}</td>
+                <td class="n">${r.ciLow != null && r.ciHigh != null ? `${r.ciLow.toFixed(1)}–${r.ciHigh.toFixed(1)}%` : '—'}</td>
+                <td class="n">${o.medianReturnPct != null ? `${o.medianReturnPct}%` : '—'}</td>
+                <td class="n ${(o.medianAlphaPct ?? 0) > 0 ? 'pos' : (o.medianAlphaPct ?? 0) < 0 ? 'neg' : ''}">${o.medianAlphaPct != null ? `${o.medianAlphaPct > 0 ? '+' : ''}${o.medianAlphaPct}%` : '—'}</td>
+              </tr>`;
+            })}
+          </tbody></table></div>` : html`<p class="small muted">Niciun orizont închis încă.</p>`}
+        </section>
+      </div>
+      ${fam.length ? html`<div style="margin-top:16px"><h4 class="section-title" style="font-size:var(--fs-sm)">Familii de schimbări care au precedat un câștig (orizont 14 zile)</h4>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Familie</th><th class="n">n</th><th class="n">Win rate</th><th class="n">CI 95%</th><th class="n">Median return</th><th></th></tr></thead><tbody>
+          ${fam.map((f) => html`<tr>
+            <td><b>${f.family}</b></td>
+            <td class="n">${f.n}</td>
+            <td class="n">${f.winRate != null ? `${f.winRate.toFixed(1)}%` : '—'}</td>
+            <td class="n">${f.ci95 ? `${f.ci95.low.toFixed(1)}–${f.ci95.high.toFixed(1)}%` : '—'}</td>
+            <td class="n">${f.medianReturnPct != null ? `${f.medianReturnPct}%` : '—'}</td>
+            <td>${f.sufficient === false ? html`<span class="pill" data-tone="warning">eșantion mic</span>` : ''}</td>
+          </tr>`)}
+        </tbody></table></div>
+        <p class="small muted" style="margin-top:6px">${tr.note ?? ''}</p>
+      </div>` : ''}
+    </section>`;
+}
+
 export function trackMarkup(s) {
   const tr = s.trackRecord ?? {};
   const sum = tr.summary ?? {};
@@ -38,5 +125,6 @@ export function trackMarkup(s) {
         return html`<span class="pill" data-tone="${o.hit ? 'good' : 'serious'}">${d}z ${o.hit ? 'reușit' : 'ratat'}</span> `;
       })}</td></tr>`)}
     </tbody></table></div>` : html`<p class="small muted">Niciun semnal înregistrat încă.</p>`}
-  </section>`;
+  </section>
+  ${cohortSection(s)}`;
 }
