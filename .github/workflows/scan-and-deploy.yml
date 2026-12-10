@@ -227,6 +227,7 @@ jobs:
             mkdir -p .state/snapshot
             cp data/latest.json .state/snapshot/latest.json
             cp data/universe.json .state/snapshot/universe.json 2>/dev/null || true
+            cp data/backtest.json .state/snapshot/backtest.json 2>/dev/null || true
           fi
 
       - name: Save research state (single-commit orphan branch)
