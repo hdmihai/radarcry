@@ -58,6 +58,15 @@ async function main() {
       await writeFile(join(outDir, 'data', 'runners.json'), rbody);
       extra += `, runneri ${(rbody.length / 1024).toFixed(0)} KB`;
     }
+    // Backtest journal (Faza 8b): flat document written by fs-backtest-publisher
+    // during attach-research. Copied to dist so the dashboard can read it directly.
+    const backtest = join(dataDir, 'backtest.json');
+    if (await exists(backtest)) {
+      const bbody = await readFile(backtest, 'utf8');
+      JSON.parse(bbody);
+      await writeFile(join(outDir, 'data', 'backtest.json'), bbody);
+      extra += `, backtest ${(bbody.length / 1024).toFixed(0)} KB`;
+    }
     // The AI agent's report (from the cri-agent branch, or the demo agent), when there is one.
     const agent = join(dataDir, 'agent.json');
     if (await exists(agent)) {

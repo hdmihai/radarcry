@@ -289,6 +289,15 @@
  */
 
 /**
+ * BacktestPublisherPort — writes the public backtest document (data/backtest.json),
+ * built by build-backtest.js from the journal. Same atomic-write contract as
+ * SnapshotPublisherPort: a document that does not satisfy its schema is not
+ * published, so the dashboard never renders a shape it cannot trust.
+ * @typedef {Object} BacktestPublisherPort
+ * @property {(backtest:any) => Promise<{path:string, bytes:number}>} publishBacktest
+ */
+
+/**
  * SnapshotReaderPort — reads the last published snapshot back. Used only by the 15-minute pulse,
  * which refreshes a few fast-moving fields over it instead of running a full scan.
  * @typedef {() => Promise<any|null>} SnapshotReaderPort

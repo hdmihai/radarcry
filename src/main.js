@@ -31,6 +31,8 @@ import { createFsStateRepository } from './adapters/outbound/state/fs-state-repo
 import { createFsHistoryStore } from './adapters/outbound/history/fs-history-store.js';
 import { createFsSnapshotPublisher } from './adapters/outbound/publishing/fs-snapshot-publisher.js';
 import { attachResearch } from './application/use-cases/attach-research.js';
+import { buildBacktest } from './application/use-cases/build-backtest.js';
+import { createFsBacktestPublisher } from './adapters/outbound/publishing/fs-backtest-publisher.js';
 import { writeDailySnapshot } from './application/use-cases/daily-snapshot.js';
 import { createLogger, createTelemetry, fixedClock, systemClock } from './adapters/outbound/system/system.js';
 import { createDemoMarket } from './adapters/outbound/fixtures/demo-market.js';
@@ -239,6 +241,38 @@ async function attachResearchCommand(opts) {
   });
   const r = await publisher.publish(next);
   console.log(`[attach-research] published ${r.path} (${r.bytes} bytes)`);
+
+  // Faza 8b: build + publish backtest.json from state.journal.
+  // Runs after the snapshot is written so the dashboard contract stays consistent:
+  // first latest.json (with research.backtest nested), then data/backtest.json
+  // (flat, for the backtest view that reads it directly).
+  try {
+    const stateDir = resolve(opts.state ?? join(ROOT, '.cri-state'));
+    const stateRepo = createFsStateRepository({ dir: stateDir });
+    const state = await stateRepo.load();
+    const journalEntries = state?.journal?.entries ?? [];
+
+    if (journalEntries.length) {
+      const historyStore = createFsHistoryStore({ root: join(outDir, 'history') });
+      let btcCandles = [];
+      try {
+        const raw = await historyStore.read('ohlc/benchmark_btc/1d.json');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          btcCandles = Array.isArray(parsed) ? parsed : (parsed.candles ?? []);
+        }
+      } catch { /* BTC history missing — backfill will be a no-op, that's fine */ }
+
+      const backtest = buildBacktest({ entries: journalEntries, btcCandles, nowMs: Date.now() });
+      const btPublisher = createFsBacktestPublisher({ outDir });
+      const br = await btPublisher.publishBacktest(backtest);
+      console.log(`[attach-research] published ${br.path} (${br.bytes} bytes, ${backtest.entries.length} entries)`);
+    }
+  } catch (err) {
+    // Never fail attach-research on a backtest publish error: the snapshot is the
+    // primary contract and it has already been written.
+    console.warn(`[attach-research] backtest build/publish failed: ${err?.message ?? err}`);
+  }
   return 0;
 }
 
