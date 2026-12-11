@@ -230,7 +230,41 @@ async function attachResearchCommand(opts) {
     momentum: await readJsonOptional(join(outDir, 'research', 'momentum.json')),
     liquidity: await readJsonOptional(join(outDir, 'research', 'liquidity.json')),
   };
-  const next = attachResearch(snapshot, research);
+
+  // Faza 8b: build backtest from state.journal BEFORE attaching and publishing,
+  // so research.backtest is nested inside latest.json.research in the same
+  // atomic publish. (Before this reorder, backtest was built after the first
+  // publish and only reached data/backtest.json — the dashboard reads
+  // s.research.backtest from latest.json, so the cohort section was always
+  // empty even though the flat file was correct.)
+  let backtest = null;
+  let backtestError = null;
+  try {
+    const stateDir = resolve(opts.state ?? join(ROOT, '.state'));
+    const stateRepo = createFsStateRepository({ dir: stateDir });
+    const state = await stateRepo.load();
+    const journalEntries = state?.journal?.entries ?? [];
+
+    const historyStore = createFsHistoryStore({ root: join(outDir, 'history') });
+    let btcCandles = [];
+    try {
+      const raw = await historyStore.read('ohlc/benchmark_btc/1d.json');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        btcCandles = Array.isArray(parsed) ? parsed : (parsed.candles ?? []);
+      }
+    } catch { /* BTC history missing — backfill will be a no-op, that's fine */ }
+
+    backtest = buildBacktest({ entries: journalEntries, btcCandles, nowMs: Date.now() });
+  } catch (err) {
+    backtestError = err;
+    console.warn(`[attach-research] backtest build failed (snapshot will be published without research.backtest): ${err?.message ?? err}`);
+  }
+
+  // Attach all three (momentum, liquidity, backtest) in one pass. If build
+  // failed, backtest stays null and attachResearch skips it, so the snapshot
+  // still publishes — a broken journal never blocks the primary contract.
+  const next = attachResearch(snapshot, { ...research, backtest });
   if (next === snapshot) {
     console.log('[attach-research] no research found — latest.json untouched');
     return 0;
@@ -242,40 +276,19 @@ async function attachResearchCommand(opts) {
   const r = await publisher.publish(next);
   console.log(`[attach-research] published ${r.path} (${r.bytes} bytes)`);
 
-  // Faza 8b: build + publish backtest.json from state.journal.
-  // Runs after the snapshot is written so the dashboard contract stays consistent:
-  // first latest.json (with research.backtest nested), then data/backtest.json
-  // (flat, for the backtest view that reads it directly).
-  try {
-    const stateDir = resolve(opts.state ?? join(ROOT, '.state'));
-    const stateRepo = createFsStateRepository({ dir: stateDir });
-    const state = await stateRepo.load();
-    const journalEntries = state?.journal?.entries ?? [];
-
-    // Always publish, even with empty entries. The dashboard renders "no cohort yet"
-    // when entries is empty, and data/backtest.json stays a valid contract for
-    // external consumers. Skipping silently (the old `if (journalEntries.length)`)
-    // made production look broken: no file, no log, no signal.
-    {
-      const historyStore = createFsHistoryStore({ root: join(outDir, 'history') });
-      let btcCandles = [];
-      try {
-        const raw = await historyStore.read('ohlc/benchmark_btc/1d.json');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          btcCandles = Array.isArray(parsed) ? parsed : (parsed.candles ?? []);
-        }
-      } catch { /* BTC history missing — backfill will be a no-op, that's fine */ }
-
-      const backtest = buildBacktest({ entries: journalEntries, btcCandles, nowMs: Date.now() });
+  // Then write the flat file for external consumers (Python backtest, agents).
+  // Independent of the snapshot publish: if this fails, latest.json already
+  // has research.backtest and the dashboard still renders.
+  if (backtest) {
+    try {
       const btPublisher = createFsBacktestPublisher({ outDir });
       const br = await btPublisher.publishBacktest(backtest);
       console.log(`[attach-research] published ${br.path} (${br.bytes} bytes, ${backtest.entries.length} entries)`);
+    } catch (err) {
+      console.warn(`[attach-research] publishBacktest failed (latest.json still has research.backtest): ${err?.message ?? err}`);
     }
-  } catch (err) {
-    // Never fail attach-research on a backtest publish error: the snapshot is the
-    // primary contract and it has already been written.
-    console.warn(`[attach-research] backtest build/publish failed: ${err?.message ?? err}`);
+  } else if (backtestError) {
+    console.warn('[attach-research] skipped data/backtest.json (build failed earlier)');
   }
   return 0;
 }
