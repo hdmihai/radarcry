@@ -8,19 +8,12 @@
  * If the document is missing required top-level fields, it throws, so a broken
  * journal cannot overwrite the last good file.
  */
-import { mkdir, rename, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
+import { writeAtomic } from '../_shared/atomic-write.js';
 
 const REQUIRED_TOP_LEVEL = ['generatedAt', 'horizon', 'entries', 'family', 'trackRecord'];
 
 export function createFsBacktestPublisher({ outDir, logger = null }) {
-  async function writeAtomic(path, body) {
-    await mkdir(dirname(path), { recursive: true });
-    const tmp = `${path}.tmp-${process.pid}`;
-    await writeFile(tmp, body, 'utf8');
-    await rename(tmp, path);
-  }
-
   function assertShape(backtest) {
     if (!backtest || typeof backtest !== 'object') throw new Error('backtest missing');
     for (const key of REQUIRED_TOP_LEVEL) {

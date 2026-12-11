@@ -1,12 +1,6 @@
-import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
-
-async function writeAtomic(path, body) {
-  await mkdir(dirname(path), { recursive: true });
-  const tmp = `${path}.tmp-${process.pid}`;
-  await writeFile(tmp, body, 'utf8');
-  await rename(tmp, path);
-}
+import { readdir, readFile, stat, unlink } from 'node:fs/promises';
+import { join } from 'node:path';
+import { writeAtomic } from '../_shared/atomic-write.js';
 
 export function createFsHistoryStore({ root }) {
   const path = (relativePath) => join(root, relativePath);

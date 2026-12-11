@@ -4,21 +4,16 @@
  * horizon table data/universe.json (validated against schema/universe.schema.json) when given.
  * An invalid snapshot is never published — the last good file stays in place.
  */
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { validateSchema } from './schema-validator.js';
+import { writeAtomic } from '../_shared/atomic-write.js';
 
 export function createFsSnapshotPublisher({ outDir, schemaPath, universeSchemaPath = null, logger = null }) {
   const cache = new Map();
   async function schema(path) {
     if (!cache.has(path)) cache.set(path, JSON.parse(await readFile(path, 'utf8')));
     return cache.get(path);
-  }
-  async function writeAtomic(path, body) {
-    await mkdir(dirname(path), { recursive: true });
-    const tmp = `${path}.tmp-${process.pid}`;
-    await writeFile(tmp, body, 'utf8');
-    await rename(tmp, path);
   }
   const check = (label, errors) => {
     if (!errors.length) return;
