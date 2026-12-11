@@ -180,6 +180,26 @@ jobs:
         if: env.MODE == 'live'
         continue-on-error: true
         run: node src/main.js attach-research --state .state
+      - name: Research health check
+        if: env.MODE == 'live'
+        continue-on-error: true
+        run: |
+          python3 - << 'PYEOF'
+          import json, sys
+          try:
+              with open('data/latest.json') as f:
+                  d = json.load(f)
+          except Exception as e:
+              print(f'::warning::cannot read data/latest.json: {e}')
+              sys.exit(0)
+          r = d.get('research') or {}
+          missing = [k for k in ('momentum', 'liquidity', 'backtest') if r.get(k) is None]
+          if missing:
+              print('::warning::research.' + ', research.'.join(missing) + ' missing from data/latest.json')
+          else:
+              print('research complete: momentum + liquidity + backtest')
+          PYEOF
+
       - name: Potential runners (demo, simulated market)
         if: env.MODE == 'demo'
         env:
