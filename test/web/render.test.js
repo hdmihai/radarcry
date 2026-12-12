@@ -515,15 +515,16 @@ test('seven-day-movers: renders without leaks and covers every mover', () => {
   for (const bad of ['undefined', 'NaN', '[object Object]']) {
     assert.equal(markup.includes(bad), false, `seven-day-movers leaks "${bad}"`);
   }
+  assert.ok(markup.includes('Top 7 zile — creșteri realizate'), 'includes header');
   for (const m of movers) {
     if (m.symbol) assert.ok(markup.includes(String(m.symbol)), `row for ${m.symbol} missing`);
   }
 });
 
-test('seven-day-movers: potential runners render every candidate with factors, rules and risks', async () => {
+test('runners: potential runners render every candidate with factors, rules and risks', async () => {
   const { runnersState, runnersMarkup } = await import('../../frontend/assets/js/views/runners.js');
   const { SCREENS } = await import('../../frontend/assets/js/screens.js');
-  assert.equal(typeof SCREENS['seven-day-movers'].enter, 'function', 'screen loads data/runners.json on enter');
+  assert.equal(typeof SCREENS['runners'].enter, 'function', 'screen loads data/runners.json on enter');
   runnersState.status = 'idle';
   assert.match(String(runnersMarkup()), /Se încarcă/);
   const doc = {
@@ -549,13 +550,13 @@ test('seven-day-movers: potential runners render every candidate with factors, r
   };
   runnersState.status = 'ready';
   runnersState.data = doc;
-  const markup = String(sevenDayMoversMarkup(snap));
+  const markup = String(runnersMarkup());
   for (const bad of ['undefined', 'NaN', '[object Object]']) assert.equal(markup.includes(bad), false, `runners leaks "${bad}"`);
-  for (const want of ['XRUN', '31%', 'A ×5.1', 'pre-aprindere', 'Volum anormal', 'R1', 'EVAA', '82%', 'RSI 85', 'toți factorii (2)', 'SAMD', 'nerezolvat', 'Top 7 zile — creșteri realizate']) {
+  for (const want of ['XRUN', '31%', 'A ×5.1', 'pre-aprindere', 'Volum anormal', 'R1', 'EVAA', '82%', 'RSI 85', 'toți factorii (2)', 'SAMD', 'nerezolvat']) {
     assert.ok(markup.includes(want), `missing "${want}"`);
   }
   assert.equal(markup.includes('verifică deblocările</span>'), false, 'info risks stay out of the risk column');
-  assert.equal(SCREENS['seven-day-movers'].count(snap), 1);
+  assert.equal(SCREENS['runners'].count(), 1);
   runnersState.status = 'error';
   runnersState.error = 'data/runners.json nu există încă';
   assert.match(String(runnersMarkup()), /nu există încă/);

@@ -14,7 +14,6 @@
 import { html, tip } from '../core/dom.js';
 import { pct, usd, frac, num, signClass, DASH } from '../core/format.js';
 import { validityBadge } from './widgets.js';
-import { runnersMarkup } from './runners.js';
 
 const HEALTH_TONE = {
   HEALTHY: 'good',
@@ -38,7 +37,7 @@ function healthBadge(verdict, boost) {
 }
 
 export function sevenDayMoversMarkup(snap) {
-  return html`${runnersMarkup()}${realizedMarkup(snap)}`;
+  return realizedMarkup(snap);
 }
 
 /** Creșterile deja realizate (output-ul `discovery.sevenDayMovers` din scanerul Node). */
