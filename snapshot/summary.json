@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "4.0.0",
+  "generatedAt": "2026-12-12T11:21:30.764Z",
+  "mode": "live",
+  "overall": "HEALTHY",
+  "universe": {
+    "coingecko": 1000,
+    "coinmarketcap": 0,
+    "coinpaprika": 1600,
+    "binanceAlpha": 380,
+    "gateAlpha": 3303,
+    "alphaOnly": 2784,
+    "alphaOnlyEligible": 31,
+    "binanceAlphaOnly": 18,
+    "gateAlphaOnly": 2534,
+    "alphaPrograms": {
+      "binance": 378,
+      "gate": 3005,
+      "both": 349
+    },
+    "merged": 3784,
+    "excluded": 3300,
+    "eligible": 484,
+    "deep": 484,
+    "priority": 84,
+    "horizon": 484,
+    "discovered": 484,
+    "published": 150,
+    "validity": {
+      "valid": 383,
+      "pending": 0,
+      "rejected": 101
+    },
+    "futures": 521,
+    "rolling": {
+      "tiers": {
+        "candles": 442,
+        "dex": 377,
+        "security": {
+          "fresh": 40,
+          "carried": 351
+        },
+        "detail": {
+          "fresh": 25,
+          "carried": 408
+        },
+        "holdersInfo": 47,
+        "holderLists": 0,
+        "dev": 32,
+        "mentions": 0
+      },
+      "cache": {
+        "projects": 484,
+        "security": 391,
+        "detail": 433,
+        "holdersInfo": 201,
+        "dev": 106,
+        "mentions": 0,
+        "windowHours": 72,
+        "ttlHours": {
+          "security": 168,
+          "detail": 336
+        }
+      }
+    },
+    "crossListed": 0
+  },
+  "signals": {
+    "WATCH": 44,
+    "ACCUMULATE": 5,
+    "LATE": 11,
+    "AVOID": 16,
+    "NONE": 74
+  },
+  "top": [
+    {
+      "symbol": "ELSA",
+      "cri": 67.1,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "STRN",
+      "cri": 64.8,
+      "signal": "WATCH",
+      "stage": "UNKNOWN"
+    },
+    {
+      "symbol": "COAI",
+      "cri": 64,
+      "signal": "ACCUMULATE",
+      "stage": "BASE"
+    },
+    {
+      "symbol": "FIGHT",
+      "cri": 63.5,
+      "signal": "WATCH",
+      "stage": "ACCELERATION"
+    },
+    {
+      "symbol": "BARD",
+      "cri": 61.2,
+      "signal": "WATCH",
+      "stage": "DECLINE"
+    },
+    {
+      "symbol": "PROS",
+      "cri": 60.7,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "COLLECT",
+      "cri": 60.4,
+      "signal": "ACCUMULATE",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "TAG",
+      "cri": 59.2,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "RIVER",
+      "cri": 59,
+      "signal": "LATE",
+      "stage": "EXPANSION"
+    },
+    {
+      "symbol": "GUA",
+      "cri": 58.3,
+      "signal": "ACCUMULATE",
+      "stage": "BUILDING"
+    }
+  ]
+}
