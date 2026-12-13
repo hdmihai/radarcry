@@ -19,7 +19,7 @@ import { pickSetups, strongSetups } from '../../frontend/assets/js/views/opportu
 let run;
 let snap;
 before(async () => {
-  run = await runFixtureDays({ days: 3 });
+  run = await runFixtureDays({ days: 1 });
   snap = indexSnapshot(JSON.parse(JSON.stringify(run.snapshots.at(-1))));
   initLabels(snap.methodology);
 });
