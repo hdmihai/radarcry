@@ -90,6 +90,96 @@ export function stageSequence(candles, days = 30, minBars = 35) {
   return out;
 }
 
+export const PHASES = ['accumulation', 'breakout', 'extension', 'exhaustion', 'distribution'];
+
+export const PHASE_LABELS = {
+  accumulation: 'Acumulare',
+  breakout: 'Breakout',
+  extension: 'Extindere',
+  exhaustion: 'Epuizare',
+  distribution: 'Distributie',
+};
+
+/**
+ * Map the internal 7-stage lifecycle onto a 5-phase Wyckoff surface
+ * (accumulation / breakout / extension / exhaustion / distribution).
+ * The 7 stages remain canonical; phase is a derived view for reporting and UI.
+ *
+ * `features` is dailyFeatures() output. It disambiguates only in two places:
+ *   DECLINE flattened (slope30 >= -0.6)  -> accumulation (transition, low confidence)
+ *   POST_EXPANSION: dd30 <= -35          -> distribution
+ *                   volAccel < 1.0       -> exhaustion (fading)
+ *                   else                 -> exhaustion (unclear, low confidence)
+ * Without features, a static mapping with confidence 0.5 is returned.
+ * DECLINE with no context is markdown (out of the 5 Wyckoff phases) -> null.
+ *
+ * Returns { phase: string|null, confidence: 0..1, reasons: string[] }.
+ * Pure: no I/O, no clock.
+ */
+export function phaseFromStage(stage, features = null) {
+  const reasons = [];
+  if (!stage || stage === 'UNKNOWN') return { phase: null, confidence: 0, reasons: ['stagiu necunoscut'] };
+
+  if (!features) {
+    const staticMap = {
+      DECLINE: null,
+      BASE: 'accumulation',
+      BUILDING: 'breakout',
+      ACCELERATION: 'breakout',
+      PRE_EXPANSION: 'breakout',
+      EXPANSION: 'extension',
+      POST_EXPANSION: 'exhaustion',
+    };
+    const phase = staticMap[stage] ?? null;
+    reasons.push(`mapare statica ${stage} -> ${phase ?? 'niciuna'}`);
+    return { phase, confidence: phase ? 0.5 : 0, reasons };
+  }
+
+  const { dd30, volAccel, slope30 } = features;
+
+  if (stage === 'DECLINE') {
+    if (isNum(slope30) && slope30 >= -0.6) {
+      reasons.push('panta 30z se apropie de zero, tranzitie spre acumulare');
+      return { phase: 'accumulation', confidence: 0.4, reasons };
+    }
+    reasons.push('markdown in desfasurare');
+    return { phase: null, confidence: 0, reasons };
+  }
+  if (stage === 'BASE') {
+    reasons.push('lateral, baza clasica');
+    return { phase: 'accumulation', confidence: 0.9, reasons };
+  }
+  if (stage === 'BUILDING') {
+    reasons.push('minime ascendente, parasirea bazei');
+    return { phase: 'breakout', confidence: 0.75, reasons };
+  }
+  if (stage === 'ACCELERATION') {
+    reasons.push('volum accelerat, breakout confirmat');
+    return { phase: 'breakout', confidence: 0.9, reasons };
+  }
+  if (stage === 'PRE_EXPANSION') {
+    reasons.push('compresie inainte de expansiune (spring/test)');
+    return { phase: 'breakout', confidence: 0.85, reasons };
+  }
+  if (stage === 'EXPANSION') {
+    reasons.push('miscare in desfasurare');
+    return { phase: 'extension', confidence: 0.95, reasons };
+  }
+  if (stage === 'POST_EXPANSION') {
+    if (isNum(dd30) && dd30 <= -35) {
+      reasons.push(`retragere adanca ${fmt(dd30)}%, distributie`);
+      return { phase: 'distribution', confidence: 0.8, reasons };
+    }
+    if (isNum(volAccel) && volAccel < 1.0) {
+      reasons.push('volum in scadere, retragere moderata, epuizare');
+      return { phase: 'exhaustion', confidence: 0.75, reasons };
+    }
+    reasons.push('dupa expansiune, fara semnale clare de volum');
+    return { phase: 'exhaustion', confidence: 0.55, reasons };
+  }
+  return { phase: null, confidence: 0, reasons: [`stagiu necunoscut: ${stage}`] };
+}
+
 export const stageIndex = (s) => STAGES.indexOf(s);
 
 function fmt(x, d = 0) {
