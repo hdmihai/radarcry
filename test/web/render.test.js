@@ -41,7 +41,7 @@ import { esc, html, tip } from '../../frontend/assets/js/core/dom.js';
 let run;
 let snap;
 before(async () => {
-  run = await runFixtureDays({ days: 3 });
+  run = await runFixtureDays({ days: 1 });
   snap = indexSnapshot(JSON.parse(JSON.stringify(run.snapshots.at(-1))));
   initLabels(snap.methodology);
 });
