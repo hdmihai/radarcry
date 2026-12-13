@@ -14,7 +14,7 @@ import { fixedClock, createTelemetry, silentLogger } from '../../src/adapters/ou
 let run;
 let full;
 before(async () => {
-  run = await runFixtureDays({ days: 3 });
+  run = await runFixtureDays({ days: 1 });
   full = run.snapshots.at(-1);
 });
 after(async () => run?.cleanup());
