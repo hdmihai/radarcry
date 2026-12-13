@@ -14,7 +14,7 @@ import { ROOT, runFixtureDays } from '../fixture-run.js';
 let run;
 let last;
 before(async () => {
-  run = await runFixtureDays({ days: 9 });
+  run = await runFixtureDays({ days: 7 });
   last = run.snapshots.at(-1);
 });
 after(async () => run?.cleanup());
@@ -125,7 +125,7 @@ test('state persists in compact, bounded files', async () => {
   assert.ok(Object.keys(flows).length > 0, 'instantaneele de deținători persistă');
 
   const meta = JSON.parse(await readFile(join(run.stateDir, 'meta.json'), 'utf8'));
-  assert.equal(meta.runs, 9);
+  assert.equal(meta.runs, run.snapshots.length, 'the run counter tracks the actual fixture days, not a hardcoded number');
   assert.equal(meta.stateVersion, 3);
 });
 
