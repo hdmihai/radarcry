@@ -8,7 +8,7 @@ import { CHAINS } from '../../domain/shared/symbols.js';
 import { DAY_MS, toMs } from '../../domain/shared/time.js';
 import { dailyFeatures } from '../../domain/features/daily.js';
 import { smcFeatures } from '../../domain/features/smc.js';
-import { stageFromDaily, stageFromListing, stageSequence, STAGE_LABELS } from '../../domain/lifecycle/stage.js';
+import { stageFromDaily, stageFromListing, stageSequence, STAGE_LABELS, phaseFromStage, PHASE_LABELS } from '../../domain/lifecycle/stage.js';
 import { hypeState, HYPE_LABELS } from '../../domain/lifecycle/hype.js';
 import {
   activityDomain, attentionDomain, catalystDomain, derivativesDomain, fundamentalsDomain,
@@ -219,6 +219,7 @@ export function toCandidateView(r, ctx) {
   const lf = r.lf;
   const chain = a.primary?.chain ?? null;
   const explorer = chain && a.primary?.address && CHAINS[chain]?.explorer ? `${CHAINS[chain].explorer}${a.primary.address}` : null;
+  const phaseInfo = phaseFromStage(r.stageInfo.stage, r.d1);
   const view = {
     key: a.key,
     symbol: a.symbol,
@@ -271,6 +272,10 @@ export function toCandidateView(r, ctx) {
     stageLabel: STAGE_LABELS[r.stageInfo.stage] ?? r.stageInfo.stage,
     stageReasons: r.stageInfo.reasons,
     stageProxy: Boolean(r.stageInfo.proxy),
+    phase: phaseInfo.phase,
+    phaseLabel: phaseInfo.phase ? PHASE_LABELS[phaseInfo.phase] : null,
+    phaseConfidence: phaseInfo.confidence,
+    phaseReasons: phaseInfo.reasons,
     hype: r.hype.state,
     hypeLabel: HYPE_LABELS[r.hype.state] ?? r.hype.state,
     hypeReasons: r.hype.reasons,
