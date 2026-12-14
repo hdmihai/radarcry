@@ -100,6 +100,15 @@ export const PHASE_LABELS = {
   distribution: 'Distributie',
 };
 
+/** Plain-language description of each phase — the same register as STAGE_MEANING_RO. */
+export const PHASE_MEANING_RO = {
+  accumulation: 'bază laterală, minime stabile, acumulare fără spectacol',
+  breakout: 'ieșirea din bază, volum și structură confirmate',
+  extension: 'mișcarea în desfășurare, avansul matur',
+  exhaustion: 'impulsul slăbește, volumul scade, retragere moderată',
+  distribution: 'retragere adâncă din vârf, distribuție către cumpărători târzii',
+};
+
 /**
  * Map the internal 7-stage lifecycle onto a 5-phase Wyckoff surface
  * (accumulation / breakout / extension / exhaustion / distribution).

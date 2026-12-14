@@ -5,7 +5,7 @@
 import { round, sig } from '../../domain/shared/math.js';
 import { FEATURES } from '../../domain/similarity/vector.js';
 import { DOMAIN_LABELS } from '../../domain/scoring/domains.js';
-import { STAGES, STAGE_LABELS } from '../../domain/lifecycle/stage.js';
+import { STAGES, STAGE_LABELS, PHASES, PHASE_LABELS, PHASE_MEANING_RO } from '../../domain/lifecycle/stage.js';
 import { HYPE_LABELS } from '../../domain/lifecycle/hype.js';
 import { CATALYST_TYPES } from '../../domain/catalysts/catalysts.js';
 import { SIGNAL_LABELS } from '../../domain/signals/signal.js';
@@ -216,6 +216,9 @@ export function methodology(config, { keys = {} } = {}) {
       },
     },
     stages: Object.entries(STAGE_LABEL_RO).map(([k, label]) => ({ stage: Number(k), label, meaning: STAGE_MEANING_RO[k] })),
+    // Wyckoff 5-phase surface, derived from the lifecycle 7-stage (stage.js::phaseFromStage).
+    // Distinct system from `stages` above (that one is the discovery 0..4 ladder, not lifecycle).
+    phases: PHASES.map((p) => ({ phase: p, label: PHASE_LABELS[p], meaning: PHASE_MEANING_RO[p] })),
     changeFamilies: FAMILY_LABEL_RO,
     holderClasses: Object.entries(CLASS_LABEL_RO).map(([k, label]) => ({ key: k, label, excludedFromEffective: EXCLUDED_FROM_EFFECTIVE.has(k) })),
     riskCategories: Object.values(RISK_CATEGORY),
@@ -253,9 +256,11 @@ export function methodology(config, { keys = {} } = {}) {
       features: FEATURES.map((f) => ({ key: f.key, label: f.label, weight: f.weight, group: f.group })),
     },
     stageOrder: STAGES,
+    phaseOrder: PHASES,
     labels: {
       stages: STAGE_LABELS,
       stagesV4: STAGE_LABEL_RO,
+      phases: PHASE_LABELS,
       signals: SIGNAL_LABELS,
       risks: RISK_LABELS,
       severities: SEVERITY_LABEL_RO,
