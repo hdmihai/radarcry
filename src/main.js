@@ -218,7 +218,7 @@ async function readJsonOptional(path) {
   try { return JSON.parse(await readFile(path, 'utf8')); } catch { return null; }
 }
 
-async function attachResearchCommand(opts) {
+export async function attachResearchCommand(opts) {
   const outDir = resolve(opts.out ?? join(ROOT, 'data'));
   const latestPath = join(outDir, 'latest.json');
   const snapshot = await readJsonOptional(latestPath);
@@ -293,7 +293,7 @@ async function attachResearchCommand(opts) {
   return 0;
 }
 
-async function dailySnapshotCommand(opts) {
+export async function dailySnapshotCommand(opts) {
   const logger = createLogger({ verbose: Boolean(opts.verbose) });
   const outDir = resolve(opts.out ?? process.env.CRI_OUT_DIR ?? join(ROOT, 'data'));
   const latestPath = join(outDir, 'latest.json');
