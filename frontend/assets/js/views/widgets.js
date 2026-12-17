@@ -58,7 +58,15 @@ export function refChip(ref, sim) {
   return html`<span class="ref-chip" data-ref="${ref}">${ref}${Number.isFinite(sim) ? html` <span class="sim">${Math.round(sim)}</span>` : ''}</span>`;
 }
 
-export function lifecycle(stage, { proxy = false, label = true } = {}) {
+const PHASE_COLORS = {
+  accumulation: '#2e7d32',
+  breakout: '#1565c0',
+  extension: '#6a1b9a',
+  exhaustion: '#ef6c00',
+  distribution: '#c62828',
+};
+
+export function lifecycle(stage, { proxy = false, label = true, phase = null, phaseLabel = null, phaseConfidence = null } = {}) {
   const order = L.stageOrder;
   const idx = order.indexOf(stage);
   const cells = order.map((s, i) => {
@@ -67,7 +75,14 @@ export function lifecycle(stage, { proxy = false, label = true } = {}) {
     return `<i class="on"${late ? ' data-late' : ''}${s === 'DECLINE' ? ' data-down' : ''}></i>`;
   }).join('');
   const name = L.stages[stage] ?? stage ?? 'Necunoscut';
-  return html`<span class="life" data-tipfn="life" data-stage="${stage ?? ''}" data-proxy="${proxy ? '1' : ''}"><span class="life-bar" aria-hidden="true">${raw(cells)}</span>${label ? html`<span class="life-label">${name}${proxy ? html` <span class="life-proxy">(estimat)</span>` : ''}</span>` : ''}</span>`;
+  const life = html`<span class="life" data-tipfn="life" data-stage="${stage ?? ''}" data-proxy="${proxy ? '1' : ''}"><span class="life-bar" aria-hidden="true">${raw(cells)}</span>${label ? html`<span class="life-label">${name}${proxy ? html` <span class="life-proxy">(estimat)</span>` : ''}</span>` : ''}</span>`;
+  if (!phase) return life;
+  const color = PHASE_COLORS[phase] ?? '#555';
+  const pctTip = phaseConfidence != null ? Math.round(phaseConfidence * 100) + '% incredere' : '';
+  const badge = pctTip
+    ? html`<span class="badge-phase badge-phase-${phase}" style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;font-size:0.75em;color:#fff;background:${color};vertical-align:middle" title="${pctTip}">${phaseLabel ?? L.phases[phase] ?? phase}</span>`
+    : html`<span class="badge-phase badge-phase-${phase}" style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;font-size:0.75em;color:#fff;background:${color};vertical-align:middle">${phaseLabel ?? L.phases[phase] ?? phase}</span>`;
+  return html`${life}${badge}`;
 }
 
 export function change(x, opts) {

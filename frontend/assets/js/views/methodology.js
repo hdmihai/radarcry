@@ -102,6 +102,11 @@ export function methodologyMarkup(s) {
   <section class="section"><h3 class="section-title">Ciclul de viață</h3>
     <div class="tbl-wrap"><table class="tbl"><tbody>${L.stageOrder.map((st) => html`<tr><td><b>${L.stages[st] ?? st}</b></td><td class="ink2" style="white-space:normal">${STAGE_HELP[st] ?? ''}</td></tr>`)}</tbody></table></div>
   </section>
+  ${(m.phases ?? []).length > 0 ? html`
+  <section class="section"><h3 class="section-title">Faze Wyckoff (lifecycle)</h3>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Fază</th><th>Etichetă</th><th>Semnificație</th></tr></thead><tbody>${(m.phases ?? []).map((p) => html`<tr><td><code>${p.phase}</code></td><td><b>${p.label}</b></td><td class="ink2" style="white-space:normal">${p.meaning}</td></tr>`)}</tbody></table></div>
+    <p class="small ink2" style="margin-top:10px">Ordine canonică: ${(m.phaseOrder ?? []).join(' → ')}. Sistem derivat din cele 7 stagii lifecycle (nu confundați cu stagiile discovery 0..4 din Poarta de validitate).</p>
+  </section>` : ''}
   ${validityMethod(s.validity)}
   ${forecastMethod(s.forecast)}
   <section class="section"><h3 class="section-title">Limitări asumate</h3>

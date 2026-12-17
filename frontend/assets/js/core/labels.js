@@ -8,6 +8,8 @@ import { raw } from './dom.js';
 export const L = {
   stages: {},
   stageOrder: ['DECLINE', 'BASE', 'BUILDING', 'ACCELERATION', 'PRE_EXPANSION', 'EXPANSION', 'POST_EXPANSION'],
+  phases: {},
+  phaseOrder: ['accumulation', 'breakout', 'extension', 'exhaustion', 'distribution'],
   signals: {},
   risks: {},
   hype: {},
@@ -23,7 +25,9 @@ export function initLabels(methodology) {
   Object.assign(L.hype, m.hype);
   Object.assign(L.catalysts, m.catalysts);
   Object.assign(L.states, m.states);
+  Object.assign(L.phases, m.phases);
   if (Array.isArray(methodology?.stageOrder)) L.stageOrder = methodology.stageOrder;
+  if (Array.isArray(methodology?.phaseOrder)) L.phaseOrder = methodology.phaseOrder;
 }
 
 export const SIGNAL_ORDER = ['BUY_SETUP', 'ACCUMULATE', 'WATCH', 'LATE', 'AVOID', 'NONE'];
