@@ -10,7 +10,7 @@ import { pct, score, usd } from '../core/format.js';
 import { SIGNAL_RANK } from '../core/labels.js';
 import { dnaStrip } from '../charts/dna.js';
 import { opportunityMap } from '../charts/scatter.js';
-import { cri, dnaLegend, gradeBadge, lifecycle, refChip, signalBadge } from './widgets.js';
+import { cri, dnaLegend, gradeBadge, lifecycle, lifecycleProps, refChip, signalBadge } from './widgets.js';
 
 const LIVE = ['BUY_SETUP', 'ACCUMULATE', 'WATCH'];
 const STRONG = ['BUY_SETUP', 'ACCUMULATE'];
@@ -33,7 +33,7 @@ function setupRow(c, s) {
   return html`<button class="setup-row" type="button" data-open="${c.key}">
     <span class="tok"><span class="setup-sym">${c.symbol}</span><span class="setup-name">${c.name}</span><span class="setup-name">${c.chainLabel ?? ''} ${usd(c.market?.marketCap)}</span></span>
     <span class="setup-mid">
-      <span class="setup-line">${signalBadge(c.signal)} ${refChip(best?.ref, best?.similarity)} ${ref ? dnaStrip(c, ref, s.features, s.sigma) : ''} ${lifecycle(c.stage, { proxy: c.stageProxy })} ${gradeBadge(c.risk, c.key)}</span>
+      <span class="setup-line">${signalBadge(c.signal)} ${refChip(best?.ref, best?.similarity)} ${ref ? dnaStrip(c, ref, s.features, s.sigma) : ''} ${lifecycle(c.stage, lifecycleProps(c))} ${gradeBadge(c.risk, c.key)}</span>
       <span class="setup-why">${(c.whyNow ?? []).slice(0, 2).join('; ') || (c.signal?.reasons ?? []).join('; ')}</span>
     </span>
     <span class="setup-score"><span class="setup-cri">${cri(c.score, c.key)}</span><br><span class="xs muted">7z ${pct(c.market?.change?.d7)}</span></span>

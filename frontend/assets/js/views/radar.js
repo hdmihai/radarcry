@@ -5,7 +5,7 @@ import { L, SIGNAL_ORDER, SIGNAL_RANK, icon } from '../core/labels.js';
 import { ui } from '../core/store.js';
 import { dnaStrip } from '../charts/dna.js';
 import { sparkline } from '../charts/lines.js';
-import { change, cri, gradeBadge, lifecycle, refChip, shortSignal, signalBadge, validityBadge } from './widgets.js';
+import { change, cri, gradeBadge, lifecycle, lifecycleProps, refChip, shortSignal, signalBadge, validityBadge } from './widgets.js';
 
 const HYPE_SHORT = { STEALTH: 'discret', EMERGING: 'atenție în creștere', HYPED: 'hype activ', EXHAUSTED: 'hype epuizat', UNKNOWN: 'atenție necunoscută' };
 const GRADE_ORDER = { A: 1, B: 2, C: 3, D: 4 };
@@ -70,7 +70,7 @@ function row(c, s) {
     <td>${signalBadge(c.signal)}</td>
     <td class="n">${cri(c.score, c.key)}</td>
     <td><span class="cell-2">${refChip(best?.ref, best?.similarity)}${ref ? dnaStrip(c, ref, s.features, s.sigma) : ''}</span></td>
-    <td><span class="tok">${lifecycle(c.stage, { proxy: c.stageProxy })}<span class="tok-sub">${HYPE_SHORT[c.hype] ?? ''}</span></span></td>
+    <td><span class="tok">${lifecycle(c.stage, lifecycleProps(c))}<span class="tok-sub">${HYPE_SHORT[c.hype] ?? ''}</span></span></td>
     <td class="n"><span class="tok"><span>${usd(c.market?.marketCap)}</span><span class="tok-sub num">${mcGrowth(c.market)}</span></span></td>
     <td class="n"><span class="tok"><span>${change(c.market?.change?.d7)}</span><span class="tok-sub num ${signClass(c.market?.change?.d30)}">${pct(c.market?.change?.d30)} 30z</span></span></td>
     <td class="n">${frac(c.market?.turnover)}</td>
@@ -95,7 +95,7 @@ function card(c, s) {
     <span class="tok"><b>${c.symbol}</b><span class="tok-sub">${c.name}</span></span>
     <span>${cri(c.score, c.key)}</span>
     <span class="line">${signalBadge(c.signal)} ${refChip(best?.ref, best?.similarity)} ${ref ? dnaStrip(c, ref, s.features, s.sigma, { withTip: false }) : ''}</span>
-    <span class="line">${lifecycle(c.stage, { proxy: c.stageProxy })} ${usd(c.market?.marketCap)} ${change(c.market?.change?.d7)} 7z ${gradeBadge(c.risk, c.key)} ${validityBadge(c.validity, { compact: true })}</span>
+    <span class="line">${lifecycle(c.stage, lifecycleProps(c))} ${usd(c.market?.marketCap)} ${change(c.market?.change?.d7)} 7z ${gradeBadge(c.risk, c.key)} ${validityBadge(c.validity, { compact: true })}</span>
   </button>`;
 }
 

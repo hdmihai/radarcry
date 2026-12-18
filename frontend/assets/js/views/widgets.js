@@ -232,3 +232,14 @@ export function forecastBlock(fc, { base = null } = {}) {
     ${fc.pastRun ? html`<p class="small" style="margin-top:6px">${icon('info', 12)} Proiectul este el însuși pe lista de învățare: a făcut ${fc.pastRun.multiple}× (vârf ${fc.pastRun.peakAt}) și este acum ${fc.pastRun.drawdownNowPct}% de la vârf.</p>` : ''}
     <p class="panel-note">Estimare statistică a unui eveniment rar, nu predicție și nu sfat financiar. Detaliile modelului și lista câștigătorilor: <a href="#/prognoza">Prognoză</a>.</p>`;
 }
+
+// Extrage câmpurile lifecycle dintr-un candidate (stageProxy -> proxy, phase* -> phase*).
+// Centralizeaza contractul pentru toti caller-ii lifecycle() - Patch 5 wiring.
+export function lifecycleProps(c = {}) {
+  return {
+    proxy: Boolean(c?.stageProxy),
+    phase: c?.phase ?? null,
+    phaseLabel: c?.phaseLabel ?? null,
+    phaseConfidence: c?.phaseConfidence ?? null,
+  };
+}

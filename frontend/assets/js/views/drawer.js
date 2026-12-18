@@ -9,7 +9,7 @@ import { L, POLARITY, RELIABILITY, SEVERITY, icon, sourceLabel } from '../core/l
 import { candleChart } from '../charts/candles.js';
 import { dnaCompare } from '../charts/dna.js';
 import { criHistoryChart, dailyChart } from '../charts/lines.js';
-import { change, extLink, forecastBlock, gradeBadge, lifecycle, polarity, refChip, signalBadge, statusLine, validityBadge, validityList } from './widgets.js';
+import { change, extLink, forecastBlock, gradeBadge, lifecycle, lifecycleProps, polarity, refChip, signalBadge, statusLine, validityBadge, validityList } from './widgets.js';
 
 let CHART_W = 860; // set per render: narrow screens get a narrower viewBox so chart text stays legible
 const DOMAIN_ORDER = ['similarity', 'structure', 'setup', 'activity', 'derivatives', 'onchain', 'catalyst', 'attention', 'fundamentals'];
@@ -298,7 +298,7 @@ export function drawerMarkup(c, s, { narrow = false } = {}) {
   <header class="drawer-head">
     <div>
       <h2 class="drawer-title" id="drawer-title">${c.symbol} <span class="name">${c.name}</span></h2>
-      <div class="small ink2" style="margin-top:4px">${lifecycle(c.stage, { proxy: c.stageProxy })} <span class="muted">${(c.stageReasons ?? []).slice(0, 3).join(', ')}</span></div>
+      <div class="small ink2" style="margin-top:4px">${lifecycle(c.stage, lifecycleProps(c))} <span class="muted">${(c.stageReasons ?? []).slice(0, 3).join(', ')}</span></div>
     </div>
     <button class="icon-btn close-btn" type="button" data-close aria-label="Închide fișa">${icon('close', 16)}</button>
     <div class="drawer-links">
