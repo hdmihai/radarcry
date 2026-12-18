@@ -309,27 +309,7 @@
             "invalidators": { "type": "array", "items": { "$ref": "#/$defs/invalidator" } }
           }
         },
-        "platforms": { "type": "array", "items": { "$ref": "#/$defs/platformLink" } },
-        "phase": {
-          "type": ["string", "null"],
-          "enum": ["accumulation", "breakout", "extension", "exhaustion", "distribution", null],
-          "description": "Faza Wyckoff derivata din stage-ul lifecycle (7-stage -> 5-phase). Optional."
-        },
-        "phaseLabel": {
-          "type": ["string", "null"],
-          "description": "Eticheta umana a fazei (din PHASE_LABELS)."
-        },
-        "phaseConfidence": {
-          "type": ["number", "null"],
-          "minimum": 0,
-          "maximum": 1,
-          "description": "Increderea in clasificarea fazei (0..1)."
-        },
-        "phaseReasons": {
-          "type": "array",
-          "items": { "type": "string" },
-          "description": "Motivele care au dus la clasificarea fazei."
-        }
+        "platforms": { "type": "array", "items": { "$ref": "#/$defs/platformLink" } }
       }
     },
     "sevenDayMoversRow": {
@@ -479,6 +459,39 @@
           "type": "object",
           "required": ["score", "grade", "critical", "flags"],
           "properties": { "grade": { "enum": ["A", "B", "C", "D"] }, "score": { "$ref": "#/$defs/score100" } }
+        },
+        "stageLabel": {
+          "type": ["string", "null"],
+          "description": "Eticheta umana a stagiului lifecycle (din STAGE_LABELS)."
+        },
+        "stageReasons": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Motivele care au dus la clasificarea stagiului."
+        },
+        "stageProxy": {
+          "type": "boolean",
+          "description": "true cand stage-ul este derivat dintr-un proxy (fara features complete)."
+        },
+        "phase": {
+          "type": ["string", "null"],
+          "enum": ["accumulation", "breakout", "extension", "exhaustion", "distribution", null],
+          "description": "Faza Wyckoff derivata din stage-ul lifecycle (7-stage -> 5-phase). Optional."
+        },
+        "phaseLabel": {
+          "type": ["string", "null"],
+          "description": "Eticheta umana a fazei (din PHASE_LABELS)."
+        },
+        "phaseConfidence": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Increderea in clasificarea fazei (0..1)."
+        },
+        "phaseReasons": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Motivele care au dus la clasificarea fazei."
         }
       }
     },
