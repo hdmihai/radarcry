@@ -108,6 +108,11 @@ const APPROVED_HOSTS = {
   'www.googleapis.com': 'YouTube Data API v3 (cheie gratuită, 10 000 unități/zi)',
   // optional free/trial key
   'api.arkm.com': 'Arkham Intel API (trial gratuit, opțional — nimic nu se rupe fără el)',
+  // News RSS feeds — free, no auth, no rate limit (session 1 §7)
+  'www.coindesk.com': 'CoinDesk RSS — free, no auth, pull-only',
+  'cointelegraph.com': 'Cointelegraph RSS — free, no auth, pull-only',
+  'www.theblock.co': 'The Block RSS — free, no auth, pull-only',
+  'decrypt.co': 'Decrypt RSS — free, no auth, pull-only',
 };
 
 /** Documentation, signup and local-preview targets — never an outbound data source. */
