@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "4.0.0",
+  "generatedAt": "2026-12-19T14:18:04.360Z",
+  "mode": "live",
+  "overall": "HEALTHY",
+  "universe": {
+    "coingecko": 1000,
+    "coinmarketcap": 0,
+    "coinpaprika": 1600,
+    "binanceAlpha": 366,
+    "gateAlpha": 3329,
+    "alphaOnly": 2808,
+    "alphaOnlyEligible": 34,
+    "binanceAlphaOnly": 19,
+    "gateAlphaOnly": 2570,
+    "alphaPrograms": {
+      "binance": 364,
+      "gate": 3027,
+      "both": 337
+    },
+    "merged": 3808,
+    "excluded": 3331,
+    "eligible": 477,
+    "deep": 477,
+    "priority": 80,
+    "horizon": 477,
+    "discovered": 477,
+    "published": 150,
+    "validity": {
+      "valid": 368,
+      "pending": 0,
+      "rejected": 109
+    },
+    "futures": 523,
+    "rolling": {
+      "tiers": {
+        "candles": 429,
+        "dex": 376,
+        "security": {
+          "fresh": 0,
+          "carried": 379
+        },
+        "detail": {
+          "fresh": 0,
+          "carried": 460
+        },
+        "holdersInfo": 46,
+        "holderLists": 0,
+        "dev": 32,
+        "mentions": 0
+      },
+      "cache": {
+        "projects": 477,
+        "security": 380,
+        "detail": 461,
+        "holdersInfo": 194,
+        "dev": 107,
+        "mentions": 0,
+        "windowHours": 72,
+        "ttlHours": {
+          "security": 168,
+          "detail": 336
+        }
+      }
+    },
+    "crossListed": 0
+  },
+  "signals": {
+    "WATCH": 24,
+    "ACCUMULATE": 1,
+    "LATE": 2,
+    "AVOID": 4,
+    "NONE": 119
+  },
+  "top": [
+    {
+      "symbol": "BIRB",
+      "cri": 63.5,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "SKYAI",
+      "cri": 63,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "TRUST",
+      "cri": 62.4,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "RIVER",
+      "cri": 60.8,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "LIGHT",
+      "cri": 60.3,
+      "signal": "ACCUMULATE",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "ELSA",
+      "cri": 60,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "ARX",
+      "cri": 59.9,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "B2",
+      "cri": 59.9,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "LISTA",
+      "cri": 58.5,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "SAPIEN",
+      "cri": 58.3,
+      "signal": "WATCH",
+      "stage": "ACCELERATION"
+    }
+  ]
+}
