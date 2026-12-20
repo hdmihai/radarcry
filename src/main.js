@@ -231,6 +231,7 @@ export async function attachResearchCommand(opts) {
   const research = {
     momentum: await readJsonOptional(join(outDir, 'research', 'momentum.json')),
     liquidity: await readJsonOptional(join(outDir, 'research', 'liquidity.json')),
+    social: await readJsonOptional(join(outDir, 'research', 'social.json')),
   };
 
   // Faza 8b: build backtest from state.journal BEFORE attaching and publishing,

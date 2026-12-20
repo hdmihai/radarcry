@@ -52,4 +52,29 @@ describe('attachResearch', () => {
     assert.deepEqual(out.discovery, { rows: [] });
     assert.deepEqual(out.futures, { rows: [] });
   });
+
+  it('attaches social only when other sections absent', () => {
+    const s = snap();
+    const out = attachResearch(s, { social: { meta: { newsCount: 5 }, symbols: { BTC: { mentions7d: 2 } } } });
+    assert.deepEqual(out.research.social, { meta: { newsCount: 5 }, symbols: { BTC: { mentions7d: 2 } } });
+    assert.equal(out.research.momentum, undefined);
+    assert.equal(out.research.liquidity, undefined);
+    assert.equal(out.research.backtest, undefined);
+  });
+
+  it('attaches social alongside momentum', () => {
+    const s = snap();
+    const out = attachResearch(s, {
+      momentum: { meta: { n: 1 }, features: {} },
+      social: { meta: { newsCount: 3 }, symbols: {} },
+    });
+    assert.ok(out.research.momentum);
+    assert.ok(out.research.social);
+    assert.equal(out.research.liquidity, undefined);
+  });
+
+  it('social: null alone leaves snapshot unchanged', () => {
+    const s = snap();
+    assert.equal(attachResearch(s, { social: null }), s);
+  });
 });
