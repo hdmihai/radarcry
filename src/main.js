@@ -31,6 +31,8 @@ import { createFsStateRepository } from './adapters/outbound/state/fs-state-repo
 import { createFsHistoryStore } from './adapters/outbound/history/fs-history-store.js';
 import { createFsSnapshotPublisher } from './adapters/outbound/publishing/fs-snapshot-publisher.js';
 import { attachResearch } from './application/use-cases/attach-research.js';
+import { createNews } from './adapters/outbound/providers/news.js';
+import { writeAtomic } from './adapters/outbound/_shared/atomic-write.js';
 import { buildBacktest } from './application/use-cases/build-backtest.js';
 import { createFsBacktestPublisher } from './adapters/outbound/publishing/fs-backtest-publisher.js';
 import { writeDailySnapshot } from './application/use-cases/daily-snapshot.js';
@@ -293,6 +295,17 @@ export async function attachResearchCommand(opts) {
   return 0;
 }
 
+export async function fetchNewsCommand(opts) {
+  const outDir = resolve(opts.out ?? process.env.CRI_OUT_DIR ?? join(ROOT, 'data', 'raw'));
+  const news = createNews({});
+  const result = await news.fetchAll();
+  const outPath = join(outDir, 'news.json');
+  await writeAtomic(outPath, JSON.stringify(result, null, 2));
+  console.log(`[fetch-news] ${result.itemCount} items from ${result.sourceCount} sources -> ${outPath}`);
+  if (result.errors?.length) console.warn(`[fetch-news] ${result.errors.length} source(s) failed`);
+  return 0;
+}
+
 export async function dailySnapshotCommand(opts) {
   const logger = createLogger({ verbose: Boolean(opts.verbose) });
   const outDir = resolve(opts.out ?? process.env.CRI_OUT_DIR ?? join(ROOT, 'data'));
@@ -333,6 +346,7 @@ Utilizare:
                         [--out data] [--state .cri-state] [--verbose]
   node src/main.js pulse [--out data]   reîmprospătează preț, funding și open interest peste ultimul snapshot
   node src/main.js daily-snapshot [--out data]
+  node src/main.js fetch-news [--out data/raw]    Descarca RSS (4 surse) -> data/raw/news.json
                                         salvează snapshot-ul zilnic MC/OI/volum/funding/holders
   node src/main.js probe [--json] [--json-out probe.json] [--settle 15]
                                         verifică fiecare sursă gratuită și raportează ce funcționează
@@ -359,6 +373,8 @@ async function main(argv) {
       return pulse(opts);
     case 'attach-research':
       return attachResearchCommand(opts);
+    case 'fetch-news':
+      return fetchNewsCommand(opts);
     case 'daily-snapshot':
       return dailySnapshotCommand(opts);
     case 'probe': {

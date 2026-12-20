@@ -47,3 +47,7 @@ data/history/**
 
 # Faza 8b — local backup/worktree material (56 MB, not for git)
 .faza8b-backup/
+
+# Faza 10 — news RSS raw (generated)
+data/raw/*
+!data/raw/.gitkeep

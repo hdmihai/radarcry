@@ -123,3 +123,16 @@ test('createNews: fetchAll with all sources failing returns empty items + errors
   assert.equal(result.items.length, 0);
   assert.equal(result.errors.length, 4);
 });
+
+test('createNews: all sources succeed → errors absent (optional contract)', async () => {
+  // Contract briefing §2: errors? is optional — absent when no source fails.
+  // Locks the "absent when empty" pattern: if news.js ever switches to
+  // `errors: []` always-present, this fails and flags the contract change.
+  const stubFetch = async () => ({ ok: true, status: 200, text: async () => RSS_SIMPLE });
+  const news = createNews({ fetchImpl: stubFetch });
+  const result = await news.fetchAll();
+  assert.equal(result.sourceCount, NEWS_SOURCES.length);
+  assert.equal(result.itemCount, 8, '4 sources x 2 items each');
+  assert.equal(result.items.length, 8);
+  assert.equal(result.errors, undefined, 'errors field absent when no source fails');
+});
