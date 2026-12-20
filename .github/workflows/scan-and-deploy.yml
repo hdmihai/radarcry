@@ -168,6 +168,14 @@ jobs:
             || { echo "::warning::Modulul de runneri a eșuat; republic ultima listă validă."; \
                  cp .state/runners/runners.json data/runners.json 2>/dev/null || true; }
 
+      - name: Fetch crypto news (RSS -> data/raw/news.json)
+        if: env.MODE == 'live'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          node src/main.js fetch-news --out data/raw \
+            || { echo "::warning::fetch-news a eșuat; research.social va fi absent."; }
+
       - name: Research features — momentum + liquidity (python -m research)
         if: env.MODE == 'live'
         continue-on-error: true
@@ -193,11 +201,11 @@ jobs:
               print(f'::warning::cannot read data/latest.json: {e}')
               sys.exit(0)
           r = d.get('research') or {}
-          missing = [k for k in ('momentum', 'liquidity', 'backtest') if r.get(k) is None]
+          missing = [k for k in ('momentum', 'liquidity', 'backtest', 'social') if r.get(k) is None]
           if missing:
               print('::warning::research.' + ', research.'.join(missing) + ' missing from data/latest.json')
           else:
-              print('research complete: momentum + liquidity + backtest')
+              print('research complete: momentum + liquidity + backtest + social')
           PYEOF
 
       - name: Potential runners (demo, simulated market)
