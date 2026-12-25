@@ -468,7 +468,7 @@ export function createDefiLlama({ http, cfg }) {
       await http.getJson('https://api.llama.fi/protocols', opt('defillama', cfg, '/protocols', { validate: Array.isArray, timeoutMs: Math.max(cfg.timeoutMs, 40_000) })),
       (rows) => rows
         .filter((p) => p.gecko_id && isNum(toNum(p.tvl)))
-        .map((p) => ({ id: String(p.id), name: p.name, slug: p.slug, geckoId: p.gecko_id, category: p.category, tvl: toNum(p.tvl), change1d: toNum(p.change_1d), change7d: toNum(p.change_7d), parentProtocol: p.parentProtocol ?? null })),
+        .map((p) => ({ id: String(p.id), name: p.name, slug: p.slug, geckoId: p.gecko_id, category: p.category, tvl: toNum(p.tvl), mcap: toNum(p.mcap), change1d: toNum(p.change_1d), change7d: toNum(p.change_7d), parentProtocol: p.parentProtocol ?? null })),
     );
   };
   const fees = async () => {
@@ -478,5 +478,19 @@ export function createDefiLlama({ http, cfg }) {
       (d) => d.protocols.map((p) => ({ defillamaId: p.defillamaId ? String(p.defillamaId) : null, parentProtocol: p.parentProtocol ?? null, slug: p.slug ?? null, name: p.name, total24h: toNum(p.total24h), total30d: toNum(p.total30d), change1m: toNum(p.change_1m) })),
     );
   };
-  return { id: 'defillama', protocols, fees };
+  const dexs = async () => {
+    if (!cfg.enabled) return disabled('defillama', '/overview/dexs');
+    return mapResult(
+      await http.getJson('https://api.llama.fi/overview/dexs?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true', opt('defillama', cfg, '/overview/dexs', { validate: (d) => Array.isArray(d?.protocols), timeoutMs: Math.max(cfg.timeoutMs, 40_000) })),
+      (d) => d.protocols.map((p) => ({ defillamaId: p.defillamaId ? String(p.defillamaId) : null, parentProtocol: p.parentProtocol ?? null, slug: p.slug ?? null, name: p.name, total24h: toNum(p.total24h), total30d: toNum(p.total30d), change1m: toNum(p.change_1m) })),
+    );
+  };
+  const revenue = async () => {
+    if (!cfg.enabled) return disabled('defillama', '/overview/fees?dataType=dailyRevenue');
+    return mapResult(
+      await http.getJson('https://api.llama.fi/overview/fees?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true&dataType=dailyRevenue', opt('defillama', cfg, '/overview/fees?dataType=dailyRevenue', { validate: (d) => Array.isArray(d?.protocols), timeoutMs: Math.max(cfg.timeoutMs, 40_000) })),
+      (d) => d.protocols.map((p) => ({ defillamaId: p.defillamaId ? String(p.defillamaId) : null, parentProtocol: p.parentProtocol ?? null, slug: p.slug ?? null, name: p.name, total24h: toNum(p.total24h), total30d: toNum(p.total30d), change1m: toNum(p.change_1m) })),
+    );
+  };
+  return { id: 'defillama', protocols, fees, dexs, revenue };
 }

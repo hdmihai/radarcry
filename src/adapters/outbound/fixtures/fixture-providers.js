@@ -336,8 +336,10 @@ export function createFixtureProviders({ market, clock }) {
 
   const defillama = {
     id: 'defillama',
-    protocols: async () => ok('defillama', '/protocols', market.assets.filter((a) => a.tvl).map((a, i) => ({ id: String(1000 + i), name: a.name, slug: a.id, geckoId: a.id, category: 'Dexs', tvl: a.tvl, change1d: 1.2, change7d: phase(a) === 'pre' ? 18 : 2, parentProtocol: null }))),
+    protocols: async () => ok('defillama', '/protocols', market.assets.filter((a) => a.tvl).map((a, i) => ({ id: String(1000 + i), name: a.name, slug: a.id, geckoId: a.id, category: 'Dexs', tvl: a.tvl, mcap: a.tvl * 2, change1d: 1.2, change7d: phase(a) === 'pre' ? 18 : 2, parentProtocol: null }))),
     fees: async () => ok('defillama', '/overview/fees', market.assets.filter((a) => a.tvl).map((a, i) => ({ defillamaId: String(1000 + i), parentProtocol: null, slug: a.id, name: a.name, total24h: a.tvl * 0.001, total30d: a.tvl * 0.03, change1m: phase(a) === 'pre' ? 35 : 3 }))),
+    dexs: async () => ok('defillama', '/overview/dexs', market.assets.filter((a) => a.tvl).map((a, i) => ({ defillamaId: String(1000 + i), parentProtocol: null, slug: a.id, name: a.name, total24h: a.tvl * 0.01, total30d: a.tvl * 0.3, change1m: phase(a) === 'pre' ? 15 : 2 }))),
+    revenue: async () => ok('defillama', '/overview/fees?dataType=dailyRevenue', market.assets.filter((a) => a.tvl).map((a, i) => ({ defillamaId: String(1000 + i), parentProtocol: null, slug: a.id, name: a.name, total24h: a.tvl * 0.0005, total30d: a.tvl * 0.015, change1m: phase(a) === 'pre' ? 25 : 5 }))),
   };
 
   /*

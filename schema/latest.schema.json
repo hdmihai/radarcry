@@ -135,6 +135,7 @@
         }
       }
     },
+    "fundamentals": { "type": ["object", "null"], "description": "Valuation aggregate DefiLlama (P/S, P/F, TVL/MC medians+quartiles + DEX volume total). Top-level (nu research). Optional (L4).", "properties": { "count": {"type": ["number", "null"]}, "psCoverage": {"type": ["number", "null"]}, "pfCoverage": {"type": ["number", "null"]}, "tvlMcCoverage": {"type": ["number", "null"]}, "dexCoverage": {"type": ["number", "null"]}, "medianPs": {"type": ["number", "null"]}, "medianPf": {"type": ["number", "null"]}, "medianTvlMc": {"type": ["number", "null"]}, "p25Ps": {"type": ["number", "null"]}, "p75Ps": {"type": ["number", "null"]}, "p25Pf": {"type": ["number", "null"]}, "p75Pf": {"type": ["number", "null"]}, "p25TvlMc": {"type": ["number", "null"]}, "p75TvlMc": {"type": ["number", "null"]}, "totalDex24h": {"type": ["number", "null"]}, "filters": {"type": ["object", "null"], "properties": {"minTvl": {"type": "number"}, "minMcap": {"type": "number"}}}, "coverage": {"type": ["object", "null"], "properties": {"protocolsIn": {"type": "number"}, "protocolsOut": {"type": "number"}, "feesIn": {"type": "number"}, "revenueIn": {"type": "number"}, "dexsIn": {"type": "number"}}} }},
     "forecast": {
       "description": "Prognoza ≥100× / ≥20× în 12 luni: ratele de bază, modelul, lista de învățare a câștigătorilor ultimului an și cele mai mari probabilități. Opțional — snapshot-urile de dinaintea modulului nu îl au.",
       "type": "object",

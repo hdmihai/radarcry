@@ -281,3 +281,51 @@ test('DefiLlama: cfg.enabled=false -> disabled (SKIPPED) pentru ambele metode, z
   assert.equal(f.status, 'SKIPPED');
   assert.equal(http.seen.length, 0, 'nicio cerere HTTP cand e dezactivat');
 });
+
+// --- Faza 11 S3: DefiLlama dexs + revenue + mcap ---
+
+test('DefiLlama dexs: URL /overview/dexs, mapping consistent', async () => {
+  let capturedUrl = null;
+  const http = { async getJson(url) { capturedUrl = url; return { ok: true, data: { protocols: [
+    { defillamaId: 999, parentProtocol: null, slug: 'uniswap', name: 'Uniswap', total24h: 1_000_000, total30d: 25_000_000, change_1m: 3.5 },
+  ] } }; } };
+  const llama = createDefiLlama({ http, cfg: { ...cfg, enabled: true, timeoutMs: 1000 } });
+  const res = await llama.dexs();
+  assert.ok(capturedUrl.includes('/overview/dexs'), `url: ${capturedUrl}`);
+  assert.ok(capturedUrl.includes('excludeTotalDataChart=true'));
+  assert.ok(capturedUrl.includes('excludeTotalDataChartBreakdown=true'));
+  assert.equal(res.data[0].defillamaId, '999');
+  assert.equal(res.data[0].total24h, 1_000_000);
+});
+
+test('DefiLlama revenue: URL include dataType=dailyRevenue', async () => {
+  let capturedUrl = null;
+  const http = { async getJson(url) { capturedUrl = url; return { ok: true, data: { protocols: [
+    { defillamaId: 999, parentProtocol: null, slug: 'uniswap', name: 'Uniswap', total24h: 300_000, total30d: 9_000_000, change_1m: 2.1 },
+  ] } }; } };
+  const llama = createDefiLlama({ http, cfg: { ...cfg, enabled: true, timeoutMs: 1000 } });
+  const res = await llama.revenue();
+  assert.ok(capturedUrl.includes('dataType=dailyRevenue'), `url: ${capturedUrl}`);
+  assert.equal(res.data[0].total24h, 300_000);
+});
+
+test('DefiLlama: enabled=false -> disabled pentru dexs + revenue, zero cereri', async () => {
+  let calls = 0;
+  const http = { async getJson() { calls++; throw new Error('should not be called'); } };
+  const llama = createDefiLlama({ http, cfg: { ...cfg, enabled: false } });
+  const dx = await llama.dexs();
+  const rv = await llama.revenue();
+  assert.equal(dx.status, 'SKIPPED');
+  assert.equal(rv.status, 'SKIPPED');
+  assert.equal(calls, 0);
+});
+
+test('DefiLlama protocols: include mcap field', async () => {
+  const http = { async getJson() { return { ok: true, data: [
+    { id: 100, name: 'Uniswap', slug: 'uniswap', gecko_id: 'uniswap', category: 'Dexs', tvl: 3_000_000_000, mcap: 5_000_000_000, change_1d: 1.2, change_7d: 2.3, parentProtocol: null },
+  ] }; } };
+  const llama = createDefiLlama({ http, cfg: { ...cfg, enabled: true, timeoutMs: 1000 } });
+  const res = await llama.protocols();
+  assert.equal(res.data[0].tvl, 3_000_000_000);
+  assert.equal(res.data[0].mcap, 5_000_000_000);
+});
