@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "4.0.0",
+  "generatedAt": "2026-12-26T14:58:24.638Z",
+  "mode": "live",
+  "overall": "HEALTHY",
+  "universe": {
+    "coingecko": 1000,
+    "coinmarketcap": 0,
+    "coinpaprika": 1600,
+    "binanceAlpha": 365,
+    "gateAlpha": 3173,
+    "alphaOnly": 2700,
+    "alphaOnlyEligible": 28,
+    "binanceAlphaOnly": 47,
+    "gateAlphaOnly": 2465,
+    "alphaPrograms": {
+      "binance": 363,
+      "gate": 2903,
+      "both": 321
+    },
+    "merged": 3700,
+    "excluded": 3245,
+    "eligible": 455,
+    "deep": 455,
+    "priority": 84,
+    "horizon": 455,
+    "discovered": 455,
+    "published": 150,
+    "validity": {
+      "valid": 358,
+      "pending": 0,
+      "rejected": 97
+    },
+    "futures": 511,
+    "rolling": {
+      "tiers": {
+        "candles": 416,
+        "dex": 347,
+        "security": {
+          "fresh": 2,
+          "carried": 357
+        },
+        "detail": {
+          "fresh": 1,
+          "carried": 440
+        },
+        "holdersInfo": 47,
+        "holderLists": 0,
+        "dev": 33,
+        "mentions": 0
+      },
+      "cache": {
+        "projects": 455,
+        "security": 361,
+        "detail": 444,
+        "holdersInfo": 192,
+        "dev": 105,
+        "mentions": 0,
+        "windowHours": 72,
+        "ttlHours": {
+          "security": 168,
+          "detail": 336
+        }
+      }
+    },
+    "crossListed": 0
+  },
+  "signals": {
+    "ACCUMULATE": 4,
+    "WATCH": 18,
+    "LATE": 3,
+    "NONE": 121,
+    "AVOID": 4
+  },
+  "top": [
+    {
+      "symbol": "COLLECT",
+      "cri": 64.8,
+      "signal": "ACCUMULATE",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "B2",
+      "cri": 59.9,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "BLUAI",
+      "cri": 59.9,
+      "signal": "ACCUMULATE",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "CAP",
+      "cri": 58.3,
+      "signal": "ACCUMULATE",
+      "stage": "BASE"
+    },
+    {
+      "symbol": "BIRB",
+      "cri": 58.2,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "GWEI",
+      "cri": 58.1,
+      "signal": "WATCH",
+      "stage": "ACCELERATION"
+    },
+    {
+      "symbol": "CTR",
+      "cri": 58.1,
+      "signal": "ACCUMULATE",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "PLAY",
+      "cri": 57.9,
+      "signal": "WATCH",
+      "stage": "BASE"
+    },
+    {
+      "symbol": "LIGHT",
+      "cri": 57.9,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "CHIP",
+      "cri": 57.8,
+      "signal": "WATCH",
+      "stage": "DECLINE"
+    }
+  ]
+}

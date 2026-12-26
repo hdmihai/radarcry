@@ -1,0 +1,13 @@
+{
+ "lastRefresh": "2026-12-26T15:08:23.639838+00:00",
+ "lastStats": {
+  "gatePairs": 380,
+  "gateFull": 4,
+  "gateIncremental": 376,
+  "coingecko": 0,
+  "errors": 0,
+  "skippedBudget": 0,
+  "seconds": 128.4,
+  "coingeckoKey": true
+ }
+}
