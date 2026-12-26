@@ -79,6 +79,7 @@ import { universeTable } from './universe-view.js';
 import { cacheCoverage, pruneCache } from './deep-cache.js';
 import { preRejected, validateAsset, validityPolicy, validityReport, validityView, VALIDITY } from './validity.js';
 import { forecastPolicy, forecastReport, forecastView, pastRunsByKey, refreshWinners, runForecast, trackedPopulation } from './forecast.js';
+import { buildFundamentals } from '../../domain/fundamentals/valuation.js';
 
 export class UniverseUnavailableError extends Error {}
 
@@ -145,7 +146,7 @@ export async function runScan(deps, config) {
       return { mexcSpot, binanceSpot, gateSpot, okxSpot, bitgetSpot, mexcPerps, gate, bitget, okx, hyperliquid, upbit, bithumb, alpha, gateAlpha };
     })(),
     (async () => {
-      const [global, trending, categories, fearGreed, boosts, gtTrending, llamaProtocols, llamaFees] = await Promise.all([
+      const [global, trending, categories, fearGreed, boosts, gtTrending, llamaProtocols, llamaFees, llamaDexs, llamaRevenue] = await Promise.all([
         safe(() => P.coingecko.global()),
         safe(() => P.coingecko.trending()),
         safe(() => P.coingecko.categories()),
@@ -154,8 +155,10 @@ export async function runScan(deps, config) {
         safe(() => P.geckoterminal.trendingPools()),
         safe(() => P.defillama.protocols()),
         safe(() => P.defillama.fees()),
+        safe(() => P.defillama.dexs()),
+        safe(() => P.defillama.revenue()),
       ]);
-      return { global, trending, categories, fearGreed, boosts, gtTrending, llamaProtocols, llamaFees };
+      return { global, trending, categories, fearGreed, boosts, gtTrending, llamaProtocols, llamaFees, llamaDexs, llamaRevenue };
     })(),
     ensureReferences(state.references, deps.referencesConfig, P.coingecko, nowMs, config.similarity, logger).catch((err) => {
       logger.warn(`referințe: ${err.message}`);
@@ -645,6 +648,16 @@ export async function runScan(deps, config) {
     { key: 'entities', label: 'Entități (Arkham, opțional)', required: false, ok: Boolean(deepUsage.arkham?.ok), status: deepUsage.arkham?.lastStatus ?? 'NOT_CONFIGURED', message: deepUsage.arkham?.lastMessage },
   ]);
 
+  // Faza 11 S3: fundamentals valuation aggregate (DefiLlama protocols + fees + dexs + revenue)
+  const fundamentals = context?.llamaProtocols?.ok
+    ? buildFundamentals({
+        protocols: context.llamaProtocols.data ?? [],
+        fees: context.llamaFees?.ok ? (context.llamaFees.data ?? []) : [],
+        revenue: context.llamaRevenue?.ok ? (context.llamaRevenue.data ?? []) : [],
+        dexs: context.llamaDexs?.ok ? (context.llamaDexs.data ?? []) : [],
+      })
+    : null;
+
   const snapshot = {
     schemaVersion: SCHEMA_VERSION,
     meta: {
@@ -709,6 +722,7 @@ export async function runScan(deps, config) {
       narratives: narrativeBoard(context.categories.data ?? [], candidates, assetsByCg),
       landscape: { ranked: landscape.ranked.slice(0, 12), coverage: landscape.coverage, note: landscape.note },
     },
+    ...(fundamentals != null && { fundamentals }),
     // ② Small-Cap Radar — the section that answers the project's question.
     discovery: {
       answering: answering.length,
