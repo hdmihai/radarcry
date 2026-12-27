@@ -206,6 +206,13 @@ jobs:
               print('::warning::research.' + ', research.'.join(missing) + ' missing from data/latest.json')
           else:
               print('research complete: momentum + liquidity + backtest + social')
+
+          # Faza 11 S3: fundamentals (top-level, DefiLlama valuation)
+          f = d.get('fundamentals')
+          if f is None:
+              print('::warning::fundamentals missing from data/latest.json')
+          else:
+              print(f'fundamentals: {f.get("count", 0)} protocols, median P/S {f.get("medianPs")}, median P/F {f.get("medianPf")}, total DEX 24h {f.get("totalDex24h")}')
           PYEOF
 
       - name: Potential runners (demo, simulated market)

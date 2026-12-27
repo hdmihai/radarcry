@@ -148,9 +148,67 @@ function gapsSummary(momentumFeatures) {
   </details>`;
 }
 
+function fundamentalsTable(f) {
+  if (!f || typeof f !== 'object') return html`<p class="muted">Fundamentals indisponibil.</p>`;
+
+  const fmt = (v, dec = 2) => (isNum(v) ? num(v, dec) : DASH);
+  const fmtUsd = (v) => {
+    if (!isNum(v)) return DASH;
+    const a = Math.abs(v);
+    if (a >= 1e9) return `$${(v / 1e9).toFixed(2)}B`;
+    if (a >= 1e6) return `$${(v / 1e6).toFixed(2)}M`;
+    if (a >= 1e3) return `$${(v / 1e3).toFixed(2)}K`;
+    return `$${v.toFixed(2)}`;
+  };
+
+  return html`
+    <table class="movers">
+      <thead><tr>
+        <th>Metric</th>
+        <th>Median (p50)</th>
+        <th>p25</th>
+        <th>p75</th>
+        <th>Coverage</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td data-tip="${tip('Preț / vânzări: capitalizare / venit anualizat (365 × daily revenue). Mediana robustă la outlieri.')}">P/S</td>
+          <td>${fmt(f.medianPs)}</td>
+          <td>${fmt(f.p25Ps)}</td>
+          <td>${fmt(f.p75Ps)}</td>
+          <td>${f.psCoverage ?? 0}/${f.count ?? 0}</td>
+        </tr>
+        <tr>
+          <td data-tip="${tip('Preț / fees: capitalizare / fees anualizate. Arată cât plătește piața pentru cash-flow-ul protocolului.')}">P/F</td>
+          <td>${fmt(f.medianPf)}</td>
+          <td>${fmt(f.p25Pf)}</td>
+          <td>${fmt(f.p75Pf)}</td>
+          <td>${f.pfCoverage ?? 0}/${f.count ?? 0}</td>
+        </tr>
+        <tr>
+          <td data-tip="${tip('TVL / capitalizare: cât capital blocat există pentru fiecare dolar de capitalizare. Valori mici = valuation premium față de activitate.')}">TVL/MC</td>
+          <td>${fmt(f.medianTvlMc)}</td>
+          <td>${fmt(f.p25TvlMc)}</td>
+          <td>${fmt(f.p75TvlMc)}</td>
+          <td>${f.tvlMcCoverage ?? 0}/${f.count ?? 0}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted xs">
+      ${f.count ?? 0} protocoale analizate
+      (min TVL $${((f.filters?.minTvl ?? 0) / 1e6).toFixed(0)}M, min MC $${((f.filters?.minMcap ?? 0) / 1e6).toFixed(0)}M)
+      · DEX volume 24h total ${fmtUsd(f.totalDex24h)} (${f.dexCoverage ?? 0} protocoale)
+      · coverage: protocols=${f.coverage?.protocolsIn ?? 0} → out=${f.coverage?.protocolsOut ?? 0},
+        fees=${f.coverage?.feesIn ?? 0}, revenue=${f.coverage?.revenueIn ?? 0}, dexs=${f.coverage?.dexsIn ?? 0}
+    </p>
+  `;
+}
+
 export function researchPythonMarkup(snap) {
   const r = snap?.research;
-  if (!r) {
+  const f = snap?.fundamentals;
+
+  if (!r && !f) {
     return html`<div class="frame">
       <h2>Research Python — nu e publicat încă</h2>
       <div class="empty" style="margin-top:12px;text-align:left;max-width:720px">
@@ -161,11 +219,21 @@ export function researchPythonMarkup(snap) {
       </div>
     </div>`;
   }
-  const mf = r.momentum?.features ?? {};
-  const lf = r.liquidity?.futures ?? {};
-  const ld = r.liquidity?.discovery ?? {};
-  const mm = r.momentum?.meta ?? {};
-  const lm = r.liquidity?.meta ?? {};
+
+  if (!r && f) {
+    return html`<div class="frame">
+      <h2>Fundamentals valuation (DefiLlama)</h2>
+      <p class="muted">Research-ul Python (momentum + lichiditate) nu e disponibil în această rulare, dar
+      valuation-ul agregat din DefiLlama există.</p>
+      ${fundamentalsTable(f)}
+    </div>`;
+  }
+
+  const mf = r?.momentum?.features ?? {};
+  const lf = r?.liquidity?.futures ?? {};
+  const ld = r?.liquidity?.discovery ?? {};
+  const mm = r?.momentum?.meta ?? {};
+  const lm = r?.liquidity?.meta ?? {};
   const schema = mm.schemaVersion ?? lm.schemaVersion ?? DASH;
 
   return html`<div class="frame">
@@ -189,6 +257,12 @@ export function researchPythonMarkup(snap) {
     ${discoveryTable(ld)}
 
     ${gapsSummary(mf)}
+
+    ${f ? html`
+      <h3>Fundamentals valuation (DefiLlama)</h3>
+      <p class="muted xs">Agregat cross-protocol din DefiLlama: P/S (mcap / revenue anualizat), P/F (mcap / fees anualizat), TVL/MC. Mediane robuste (p50) plus quartile p25/p75. Calculat de Node în <code>run-scan</code>.</p>
+      ${fundamentalsTable(f)}
+    ` : ''}
   </div>`;
 }
 
