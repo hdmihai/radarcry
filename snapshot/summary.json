@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "4.0.0",
+  "generatedAt": "2027-01-02T06:41:16.087Z",
+  "mode": "live",
+  "overall": "HEALTHY",
+  "universe": {
+    "coingecko": 1000,
+    "coinmarketcap": 0,
+    "coinpaprika": 1600,
+    "binanceAlpha": 360,
+    "gateAlpha": 3179,
+    "alphaOnly": 2703,
+    "alphaOnlyEligible": 25,
+    "binanceAlphaOnly": 45,
+    "gateAlphaOnly": 2473,
+    "alphaPrograms": {
+      "binance": 358,
+      "gate": 2897,
+      "both": 310
+    },
+    "merged": 3703,
+    "excluded": 3250,
+    "eligible": 453,
+    "deep": 453,
+    "priority": 79,
+    "horizon": 453,
+    "discovered": 453,
+    "published": 150,
+    "validity": {
+      "valid": 363,
+      "pending": 0,
+      "rejected": 90
+    },
+    "futures": 511,
+    "rolling": {
+      "tiers": {
+        "candles": 423,
+        "dex": 355,
+        "security": {
+          "fresh": 11,
+          "carried": 353
+        },
+        "detail": {
+          "fresh": 3,
+          "carried": 438
+        },
+        "holdersInfo": 47,
+        "holderLists": 0,
+        "dev": 32,
+        "mentions": 0
+      },
+      "cache": {
+        "projects": 453,
+        "security": 365,
+        "detail": 441,
+        "holdersInfo": 144,
+        "dev": 102,
+        "mentions": 0,
+        "windowHours": 72,
+        "ttlHours": {
+          "security": 168,
+          "detail": 336
+        }
+      }
+    },
+    "crossListed": 0
+  },
+  "signals": {
+    "ACCUMULATE": 1,
+    "WATCH": 20,
+    "NONE": 120,
+    "LATE": 1,
+    "AVOID": 8
+  },
+  "top": [
+    {
+      "symbol": "COLLECT",
+      "cri": 63.8,
+      "signal": "ACCUMULATE",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "ARTX",
+      "cri": 63.3,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "PRL",
+      "cri": 62,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "LIGHT",
+      "cri": 58.5,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "ARX",
+      "cri": 57.4,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "ON",
+      "cri": 57.3,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "GRVT",
+      "cri": 57.3,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "GWEI",
+      "cri": 56.1,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "TAKE",
+      "cri": 55.6,
+      "signal": "WATCH",
+      "stage": "BUILDING"
+    },
+    {
+      "symbol": "YB",
+      "cri": 55.4,
+      "signal": "WATCH",
+      "stage": "ACCELERATION"
+    }
+  ]
+}
